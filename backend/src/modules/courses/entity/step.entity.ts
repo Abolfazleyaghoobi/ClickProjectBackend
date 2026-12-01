@@ -7,12 +7,14 @@ import {
   DeleteDateColumn,
   OneToMany,
   ManyToOne,
+  OneToOne,
 } from "typeorm";
 import { Course } from "./courses.entity";
 import { Link } from "./Interface/link.entity";
 import { Image } from "./Interface/image.entity";
 import { Research } from "./Interface/research.entity";
 import { Conference } from "./Interface/conference.entity";
+import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 
 enum isPublished {
   yes = "yes",
@@ -80,6 +82,15 @@ export class steps {
     onDelete: "CASCADE",
   })
   Conference!: Conference[];
+@OneToOne(
+  () => StudyDeskUser,
+  (studyDeskUser) => studyDeskUser.steps,
+  {
+    nullable: true,
+    onDelete: "SET NULL",
+  }
+)
+study_desk_user!: StudyDeskUser | null;
   // main table
   @CreateDateColumn({
     type: "datetime",

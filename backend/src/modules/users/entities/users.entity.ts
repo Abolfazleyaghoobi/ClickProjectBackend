@@ -14,7 +14,7 @@ import { UserToken } from "./accountToken.entity";
 import { UserCertificate } from "./userCertificate.entity";
 import { Project } from "./userProject.entity";
 import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
-
+import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -23,7 +23,7 @@ export enum AdminRole {
   SECOND_CLASS_MENTOR = "second_class_mentor",
   THIRD_CLASS_MENTOR = "third_class_mentor",
   TRAINEE_MENTOR = "trainee_mentor",
-  USER="user"
+  USER = "user",
 }
 export enum UserStatus {
   ACTIVE = "active",
@@ -98,14 +98,13 @@ export class User {
 
   @OneToMany(() => Project, (project: Project) => project.user)
   projects!: Project[];
- @OneToMany(
-  () => UserCertificate,
-  (userCertificate) => userCertificate.user,
-)
-certificates!: UserCertificate[];
+  @OneToMany(() => UserCertificate, (userCertificate) => userCertificate.user)
+  certificates!: UserCertificate[];
   @OneToMany(() => PhoneVerificationCode, (otp) => otp.user)
   phone_verification_codes!: PhoneVerificationCode[];
 
+  @OneToMany(()=>StudyDeskUser, (studyDeskUser)=>studyDeskUser.user)
+  study_desk_users!: StudyDeskUser[];
   @Column({
     type: "datetime",
     nullable: true,

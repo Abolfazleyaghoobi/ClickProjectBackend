@@ -11,6 +11,7 @@ import {
 
 import { PathList_course } from "../../courses_path/entity/pathList_course.entity";
 import { steps } from "./step.entity";
+import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 
 enum isPublished {
   yes = "yes",
@@ -53,14 +54,19 @@ export class Course {
   })
   pathList_course!: PathList_course[];
 
+  // Course
+  @OneToMany(() => steps, (step) => step.course)
+  steps!: steps[];
 
-
-// Course
-@OneToMany(() => steps, (step) => step.course)
-steps!: steps[];
-
-
-
+  @ManyToOne(
+  () => StudyDeskUser,
+  (studyDeskUser) => studyDeskUser.course,
+  {
+    nullable: true,
+    onDelete: "SET NULL",
+  }
+)
+study_desk_user!: StudyDeskUser | null;
   // main column
   @CreateDateColumn({
     type: "datetime",
