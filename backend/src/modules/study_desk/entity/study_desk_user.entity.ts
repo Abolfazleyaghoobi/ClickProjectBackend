@@ -14,11 +14,14 @@ import {
 import { steps } from "../../courses/entity/step.entity";
 import { User } from "../../users/entities/users.entity";
 import { Course } from "../../courses/entity/courses.entity";
+import { StudyDeskProject } from "./study_desk_projects.entity";
+import { StudyDeskConference } from "./study_desk_conference.entity";
 
 export enum StepStatus {
   ACTIVE = "active",
   COMPLETED = "completed",
   NEEDS_WORK = "needs-work",
+  LOCKED = "locked"
   
 }
 
@@ -31,9 +34,15 @@ export class StudyDeskUser {
   id!: string;
   // main column
 
-  @OneToOne(() => steps, (step) => step.study_desk_user)
-  @JoinColumn()
-  steps!: steps;
+ @ManyToOne(
+  () => steps,
+  (step) => step.study_desk_users,
+  {
+    onDelete: "CASCADE",
+  }
+)
+@JoinColumn({ name: "stepsId" })
+steps!: steps;
   @ManyToOne(() => User, (user) => user.study_desk_users, {
     onDelete: "CASCADE",
   })
@@ -53,12 +62,14 @@ export class StudyDeskUser {
     default: false,
   })
   conferenceRequired!: boolean;
-
-  @Column({
-    type: "boolean",
-    default: true,
+  
+ @Column({
+    type: "int",
+    default: 0,
   })
-  is_lock!: boolean;
+  price_paid!: number;
+  
+  
 
   @Column({
     type: "enum",
@@ -66,6 +77,18 @@ export class StudyDeskUser {
     default: StepStatus.ACTIVE,
   })
   step_status!: StepStatus;
+
+  @OneToMany(
+  () => StudyDeskProject,
+  (project) => project.studyDeskUser,
+)
+projects!: StudyDeskProject[];
+
+@OneToMany(
+  () => StudyDeskConference,
+  (conference) => conference.studyDeskUser,
+)
+conferences!: StudyDeskConference[];
   // main column
   @CreateDateColumn({
     type: "datetime",

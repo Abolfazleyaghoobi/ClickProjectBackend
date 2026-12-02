@@ -17,6 +17,7 @@ import {
   deleteConference_service,
   deleteImage_service,
 } from "./courses.service";
+import { decodeToken } from "../../shared/utils/decode";
 
 export const createCourse_controller: RequestHandler = async (
   req,
@@ -26,9 +27,7 @@ export const createCourse_controller: RequestHandler = async (
   try {
     const files = req.files as Express.Multer.File[];
 
-    const courseImage = files.find(
-      (file) => file.fieldname === "image_url",
-    );
+    const courseImage = files.find((file) => file.fieldname === "image_url");
 
     if (!courseImage) {
       throw new AppError("تصویر دوره ارسال نشده است", 400);
@@ -80,7 +79,6 @@ export const updateCourse_controller: RequestHandler = async (
   try {
     const files = req.files as Express.Multer.File[];
 
-
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -90,9 +88,7 @@ export const updateCourse_controller: RequestHandler = async (
     let parsedSteps;
 
     try {
-      parsedSteps = req.body.steps
-        ? JSON.parse(req.body.steps)
-        : undefined;
+      parsedSteps = req.body.steps ? JSON.parse(req.body.steps) : undefined;
     } catch {
       throw new AppError("ساختار اطلاعات Steps معتبر نیست", 400);
     }
@@ -102,17 +98,14 @@ export const updateCourse_controller: RequestHandler = async (
       ...(parsedSteps !== undefined && { steps: parsedSteps }),
     };
 
-  const hasFiles = files.length > 0;
-const hasBodyData = Object.keys(body).length > 0;
+    const hasFiles = files.length > 0;
+    const hasBodyData = Object.keys(body).length > 0;
 
-if (!hasFiles && !hasBodyData) {
-  throw new AppError(
-    "حداقل یک فیلد یا تصویر برای ویرایش ارسال کنید",
-    400,
-  );
-}
+    if (!hasFiles && !hasBodyData) {
+      throw new AppError("حداقل یک فیلد یا تصویر برای ویرایش ارسال کنید", 400);
+    }
 
-const data = updateCourseSchema.parse(body);
+    const data = updateCourseSchema.parse(body);
 
     const result = await updateCourse_service(id, data, files);
 
@@ -161,8 +154,6 @@ export const getAllCourse_controller: RequestHandler = async (req, res) => {
   res.status(200).json({ message: resutl });
 };
 
-
-
 const getValidId = (value: string | string[]) => {
   if (Array.isArray(value)) {
     throw new AppError("Invalid ID", 400);
@@ -176,11 +167,7 @@ const getValidId = (value: string | string[]) => {
 
   return id;
 };
-export const deleteStep_controller: RequestHandler = async (
-  req,
-  res,
-  next,
-) => {
+export const deleteStep_controller: RequestHandler = async (req, res, next) => {
   try {
     const courseId = getValidId(req.params.courseId);
     const stepId = getValidId(req.params.stepId);
@@ -192,11 +179,7 @@ export const deleteStep_controller: RequestHandler = async (
     next(error);
   }
 };
-export const deleteLink_controller: RequestHandler = async (
-  req,
-  res,
-  next,
-) => {
+export const deleteLink_controller: RequestHandler = async (req, res, next) => {
   try {
     const stepId = getValidId(req.params.stepId);
     const linkId = getValidId(req.params.linkId);
@@ -233,10 +216,7 @@ export const deleteConference_controller: RequestHandler = async (
     const stepId = getValidId(req.params.stepId);
     const conferenceId = getValidId(req.params.conferenceId);
 
-    const result = await deleteConference_service(
-      stepId,
-      conferenceId,
-    );
+    const result = await deleteConference_service(stepId, conferenceId);
 
     res.status(200).json({ message: result });
   } catch (error) {
@@ -266,8 +246,27 @@ export const getCourseById_controller: RequestHandler = async (
   next,
 ) => {
   try {
+    const cookeId = req.cookies.access_token;
+    if (cookeId) {
+      const decoded = decodeToken(cookeId);
+
+      if (!decoded || typeof decoded === "string") {
+        throw new AppError("Invalid token", 401);
+      }
+
+      const id = Number(req.params.id);
+
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError("Invalid course ID", 400);
+      }
+
+      const result = await getCourseById_service(id, decoded.id);
+     return res.status(200).json({
+        message: result,
+      });
+    }
+
     const id = Number(req.params.id);
-    console.log('id', id)
 
     if (!Number.isInteger(id) || id <= 0) {
       throw new AppError("Invalid course ID", 400);

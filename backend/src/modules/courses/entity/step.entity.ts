@@ -21,6 +21,13 @@ enum isPublished {
   no = "no",
 }
 
+export enum StepStatusMain {
+  ACTIVE = "active",
+  COMPLETED = "completed",
+  NEEDS_WORK = "needs-work",
+  LOCKED = "locked"
+  
+}
 @Entity("steps")
 export class steps {
   @PrimaryGeneratedColumn()
@@ -91,6 +98,13 @@ export class steps {
   }
 )
 study_desk_user!: StudyDeskUser | null;
+
+
+@OneToMany(
+  () => StudyDeskUser,
+  (studyDeskUser) => studyDeskUser.steps
+)
+study_desk_users!: StudyDeskUser[];
   // main table
   @CreateDateColumn({
     type: "datetime",

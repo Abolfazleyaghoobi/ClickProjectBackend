@@ -7,6 +7,8 @@ import { User } from "../users/entities/users.entity";
 import { StepStatus, StudyDeskUser } from "./entity/study_desk_user.entity";
 
 import { createStudyDeskDto } from "./study_desk.dto";
+import { StudyDeskProject } from "./entity/study_desk_projects.entity";
+import { StudyDeskConference } from "./entity/study_desk_conference.entity";
 
 export const studyDesk_Service = async (data: createStudyDeskDto) => {
   return await AppDataSource.transaction(async (manager) => {
@@ -90,11 +92,130 @@ export const studyDesk_Service = async (data: createStudyDeskDto) => {
       user,
       course: [course],
       steps: selectedStep,
-      is_lock: false,
       projectRequired: Boolean(selectedStep.project_description),
       conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
     });
 
     return await studyDeskUserRepo.save(studyDesk);
   });
+};
+
+
+export const uploadArchiveService = async (
+  userId: string,
+  stepId: number,
+  file: Express.Multer.File,
+  courseId: number,
+) => {
+  const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
+  const projectRepo = AppDataSource.getRepository(StudyDeskProject);
+
+  // بررسی تعلق Step به کاربر
+  const studyDeskUser = await studyDeskRepo.findOne({
+    where: {
+      user: { id: userId },
+      steps: { id: stepId },
+      course: { id: courseId },
+    },
+  });
+
+  if (!studyDeskUser) {
+    throw new AppError("برای این استیپ دسترسی ندارید", 403);
+  }
+
+  // ذخیره پروژه
+  const project = projectRepo.create({
+    studyDeskUser,
+    url: `/upload/archives/${file.filename}`,
+    rating: null,
+  });
+
+  return await projectRepo.save(project);
+};
+
+export const getProjectsService = async (
+  userId: string,
+  stepId: number,
+    courseId: number,
+) => {
+  const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
+
+  const studyDeskUser = await studyDeskRepo.findOne({
+    where: {
+      user: { id: userId },
+      steps: { id: stepId },
+      course: { id: courseId },
+      
+    },
+    relations: {
+      projects: true,
+    },
+  });
+
+  if (!studyDeskUser) {
+    throw new AppError("برای این استیپ دسترسی ندارید", 403);
+  }
+
+  return studyDeskUser.projects;
+};
+
+
+
+export const uploadConferenceService = async (
+  userId: string,
+  stepId: number,
+  file: Express.Multer.File,
+  courseId: number,
+) => {
+  const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
+  const conferenceRepo = AppDataSource.getRepository(StudyDeskConference);
+
+  // بررسی دسترسی کاربر به Step
+  const studyDeskUser = await studyDeskRepo.findOne({
+    where: {
+      user: { id: userId },
+      steps: { id: stepId },
+      course: { id: courseId },
+    },
+  });
+
+  if (!studyDeskUser) {
+    throw new AppError("برای این استیپ دسترسی ندارید", 403);
+  }
+
+  // ذخیره کنفرانس
+  const conference = conferenceRepo.create({
+    studyDeskUser,
+    url: `/upload/audio/${file.filename}`,
+    rating: null,
+  });
+
+  return await conferenceRepo.save(conference);
+};
+
+
+
+export const getConferencesService = async (
+  userId: string,
+  stepId: number,
+  courseId: number,
+) => {
+  const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
+
+  const studyDeskUser = await studyDeskRepo.findOne({
+    where: {
+      user: { id: userId },
+      steps: { id: stepId },
+      course: { id: courseId },
+    },
+    relations: {
+      conferences: true,
+    },
+  });
+
+  if (!studyDeskUser) {
+    throw new AppError("برای این استیپ دسترسی ندارید", 403);
+  }
+
+  return studyDeskUser.conferences;
 };
