@@ -20,13 +20,13 @@ studyDeskRouter.post(
 );
 
 studyDeskRouter.post(
-  "/upload-conference",
+  "/upload_conference",
   audioUpload.single("audio"),
   validateAudioContent,
   uploadConferenceController,
 );
 
-studyDeskRouter.get(
+studyDeskRouter.post(
   "/steps/conferences",
   getConferencesController,
 );
