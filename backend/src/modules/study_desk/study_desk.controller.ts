@@ -1,9 +1,21 @@
 import { RequestHandler } from "express";
 import { createStudyDeskSchema } from "./study_desk.validation";
-import { getConferencesService, getProjectsService, studyDesk_Service, uploadArchiveService, uploadConferenceService } from "./study_desk.service";
+import {
+  getAllConferencesService,
+  getAllProjectsService,
+  getConferencesService,
+  getProjectsService,
+  reviewConferenceService,
+  reviewProjectService,
+  studyDesk_Service,
+  uploadArchiveService,
+  uploadConferenceService,
+} from "./study_desk.service";
 import { ZodError } from "zod";
 import { AppError } from "../../shared/errors/app.error";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
+import { ProjectStatus } from "./entity/study_desk_projects.entity";
+import { ConferenceStatus } from "./entity/study_desk_conference.entity";
 
 export const createStudyDesk_controller: RequestHandler = async (
   req,
@@ -43,7 +55,7 @@ export const uploadArchiveController: RequestHandler = async (
 
     const file = req.file;
 
-    if (!user_id || !course_id|| !step_id) {
+    if (!user_id || !course_id || !step_id) {
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
 
@@ -53,7 +65,12 @@ export const uploadArchiveController: RequestHandler = async (
 
     // در مرحله بعد Service را اینجا صدا می‌زنیم.
 
-    const result = await uploadArchiveService(user_id, Number(step_id), file, course_id);
+    const result = await uploadArchiveService(
+      user_id,
+      Number(step_id),
+      file,
+      course_id,
+    );
 
     res.status(201).json({
       message: "پروژه با موفقیت آپلود شد",
@@ -64,21 +81,17 @@ export const uploadArchiveController: RequestHandler = async (
   }
 };
 
-export const getProjectsController: RequestHandler = async (
-  req,
-  res,
-  next,
-) => {
+export const getProjectsController: RequestHandler = async (req, res, next) => {
   try {
-  const { user_id, course_id, step_id } = req.body;
-  
- if (!user_id || !course_id|| !step_id) {
+    const { user_id, course_id, step_id } = req.body;
+
+    if (!user_id || !course_id || !step_id) {
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
     const projects = await getProjectsService(
-   
-     user_id, Number(step_id), course_id
-
+      user_id,
+      Number(step_id),
+      course_id,
     );
 
     res.status(200).json({
@@ -90,22 +103,18 @@ export const getProjectsController: RequestHandler = async (
   }
 };
 
-
-
-
 export const uploadConferenceController: RequestHandler = async (
   req,
   res,
   next,
 ) => {
   try {
-      const { user_id, course_id, step_id } = req.body;
+    const { user_id, course_id, step_id } = req.body;
     const file = req.file;
 
-     if (!user_id || !course_id|| !step_id) {
+    if (!user_id || !course_id || !step_id) {
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
-
 
     if (!file) {
       throw new AppError("لطفاً فایل صوتی را ارسال کنید", 400);
@@ -115,7 +124,7 @@ export const uploadConferenceController: RequestHandler = async (
       String(user_id),
       Number(step_id),
       file,
-      course_id
+      course_id,
     );
 
     res.status(201).json({
@@ -127,25 +136,21 @@ export const uploadConferenceController: RequestHandler = async (
   }
 };
 
-
-
-
 export const getConferencesController: RequestHandler = async (
   req,
   res,
   next,
 ) => {
   try {
-      const { user_id, course_id, step_id } = req.body;
-     if (!user_id || !course_id|| !step_id) {
+    const { user_id, course_id, step_id } = req.body;
+    if (!user_id || !course_id || !step_id) {
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
-
 
     const conferences = await getConferencesService(
       user_id,
       Number(step_id),
-      course_id
+      course_id,
     );
 
     res.status(200).json({
@@ -157,3 +162,163 @@ export const getConferencesController: RequestHandler = async (
   }
 };
 
+// admin
+
+export const getAllProjectsController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const projects = await getAllProjectsService();
+
+    res.status(200).json({
+      success: true,
+      message: "Projects retrieved successfully",
+      data: projects,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reviewProjectController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const projectId = String(req.params.projectId);
+    const { rating, status, adminMessage } = req.body;
+
+    const files = req.files as Express.Multer.File[] | undefined;
+
+    // اعتبارسنجی اولیه
+    const parsedRating = Number(rating);
+
+    if (
+      !Number.isInteger(parsedRating) ||
+      parsedRating < 1 ||
+      parsedRating > 10
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Rating must be between 1 and 10",
+      });
+      return;
+    }
+
+    if (!Object.values(ProjectStatus).includes(status)) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid project status",
+      });
+      return;
+    }
+
+    if (typeof adminMessage !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "Admin message is required",
+      });
+      return;
+    }
+
+    const result = await reviewProjectService({
+      projectId,
+      rating: parsedRating,
+      status,
+      adminMessage,
+      files,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Project reviewed successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
+
+export const getAllConferencesController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const conferences = await getAllConferencesService();
+
+    res.status(200).json({
+      success: true,
+      message: "Conferences retrieved successfully",
+      data: conferences,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
+
+
+export const reviewConferenceController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const conferenceId = String(req.params.conferenceId);
+    const { rating, status, adminMessage } = req.body;
+
+    const parsedRating = Number(rating);
+
+    if (
+      !Number.isInteger(parsedRating) ||
+      parsedRating < 1 ||
+      parsedRating > 10
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Rating must be between 1 and 10",
+      });
+      return;
+    }
+
+    if (!Object.values(ConferenceStatus).includes(status)) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid conference status",
+      });
+      return;
+    }
+
+    if (typeof adminMessage !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "Admin message is required",
+      });
+      return;
+    }
+
+    const result = await reviewConferenceService({
+      conferenceId,
+      rating: parsedRating,
+      status,
+      adminMessage,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Conference reviewed successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

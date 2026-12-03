@@ -623,7 +623,7 @@ export const getAllCourse_service = async () => {
 
 export const getCourseById_service = async (
   id: number,
-  userID?: string
+  userID?: string,
 ) => {
   const course = await coursesRepository.findOne({
     where: { id },
@@ -641,59 +641,39 @@ export const getCourseById_service = async (
     throw new AppError("course not found", 404);
   }
 
-  // اگر کاربر لاگین نکرده باشد
-  if (!userID) {
-    return course;
-  }
+  let studyDeskUsers: any[] = [];
 
-  // بررسی وجود کاربر
-  const user = await usersRepository.findOne({
-    where: { id: userID },
-  });
+  // اگر کاربر لاگین کرده باشد، Stepهای خریداری‌شده را پیدا می‌کنیم
+  if (userID) {
+    const user = await usersRepository.findOne({
+      where: { id: userID },
+    });
 
-  if (!user) {
-    throw new AppError("user not found", 404);
-  }
+    if (!user) {
+      throw new AppError("user not found", 404);
+    }
 
-  // دریافت تمام Step هایی که این کاربر به آن‌ها دسترسی دارد
-  const studyDeskUsers = await studyDesk_Repository.find({
-    where: {
-      user: {
-        id: userID,
-      },
-      steps: {
-        course: {
-          id,
+    studyDeskUsers = await studyDesk_Repository.find({
+      where: {
+        user: { id: userID },
+        steps: {
+          course: { id },
         },
       },
-    },
-    relations: {
-      steps: true,
-    },
-  });
+      relations: {
+        steps: true,
+      },
+    });
+  }
 
-  // ساخت Map برای دسترسی سریع به اطلاعات هر Step
+  // ساخت Map از Stepهای خریداری‌شده
   const studyDeskMap = new Map(
-    studyDeskUsers.map((item) => [
-      item.steps.id,
-      item,
-    ])
+    studyDeskUsers.map((item) => [item.steps.id, item]),
   );
 
-  // بررسی وضعیت هر Step
-  const updatedSteps = course.steps.map((step) => {
-    const studyDesk = studyDeskMap.get(step.id);
-
-    return {
-      ...step,
-      is_purchased: !!studyDesk,
-      step_status: studyDesk?.step_status ?? StepStatus.LOCKED,
-    };
-  });
-
-  // فعال کردن Step خریداری‌شده در صورت نیاز
+  // فعال کردن Stepهای خریداری‌شده که هنوز قفل هستند
   const recordsToUpdate = studyDeskUsers.filter(
-    (item) => item.step_status === StepStatus.LOCKED
+    (item) => item.step_status === StepStatus.LOCKED,
   );
 
   if (recordsToUpdate.length > 0) {
@@ -704,19 +684,30 @@ export const getCourseById_service = async (
     await studyDesk_Repository.save(recordsToUpdate);
   }
 
+  // ساخت خروجی نهایی Stepها
+ const updatedSteps = course.steps.map((step) => {
+  const studyDesk = studyDeskMap.get(step.id);
+
+  // اگر Step خریداری نشده
+  if (!studyDesk) {
+    return {
+      id: step.id,
+      step_title: step.step_title,
+      step_status: StepStatus.LOCKED,
+      is_purchased: false,
+    };
+  }
+
+  // اگر Step خریداری شده
+  return {
+    ...step,
+    is_purchased: true,
+    step_status: studyDesk.step_status,
+  };
+});
+
   return {
     ...course,
-    steps: updatedSteps.map((step) => {
-      const studyDesk = studyDeskMap.get(step.id);
-
-      return {
-        ...step,
-        step_status: studyDesk
-          ? studyDesk.step_status === StepStatus.LOCKED
-            ? StepStatus.ACTIVE
-            : studyDesk.step_status
-          : StepStatus.LOCKED,
-      };
-    }),
+    steps: updatedSteps,
   };
 };

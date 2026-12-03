@@ -7,8 +7,9 @@ import { User } from "../users/entities/users.entity";
 import { StepStatus, StudyDeskUser } from "./entity/study_desk_user.entity";
 
 import { createStudyDeskDto } from "./study_desk.dto";
-import { StudyDeskProject } from "./entity/study_desk_projects.entity";
-import { StudyDeskConference } from "./entity/study_desk_conference.entity";
+import { ProjectStatus, StudyDeskProject } from "./entity/study_desk_projects.entity";
+import { ConferenceStatus, StudyDeskConference } from "./entity/study_desk_conference.entity";
+import { StudyDeskProjectAttachment } from "./entity/study_desk_project_attachment.entity";
 
 export const studyDesk_Service = async (data: createStudyDeskDto) => {
   return await AppDataSource.transaction(async (manager) => {
@@ -140,17 +141,17 @@ export const getProjectsService = async (
 ) => {
   const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
 
-  const studyDeskUser = await studyDeskRepo.findOne({
-    where: {
-      user: { id: userId },
-      steps: { id: stepId },
-      course: { id: courseId },
-      
-    },
-    relations: {
-      projects: true,
-    },
-  });
+const studyDeskUser = await studyDeskRepo.findOne({
+  where: {
+    user: { id: userId },
+    steps: { id: stepId },
+  },
+  relations: {
+    projects: true,
+  },
+});
+
+
 
   if (!studyDeskUser) {
     throw new AppError("برای این استیپ دسترسی ندارید", 403);
@@ -177,6 +178,7 @@ export const uploadConferenceService = async (
       steps: { id: stepId },
       course: { id: courseId },
     },
+  
   });
 
   if (!studyDeskUser) {
@@ -198,24 +200,198 @@ export const uploadConferenceService = async (
 export const getConferencesService = async (
   userId: string,
   stepId: number,
-  courseId: number,
+ 
 ) => {
   const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
 
-  const studyDeskUser = await studyDeskRepo.findOne({
-    where: {
-      user: { id: userId },
-      steps: { id: stepId },
-      course: { id: courseId },
-    },
-    relations: {
-      conferences: true,
-    },
-  });
+
+const studyDeskUser = await studyDeskRepo.findOne({
+  where: {
+    user: { id: userId },
+    steps: { id: stepId },
+  },
+  relations: {
+    conferences: true,
+  },
+});
+
+
 
   if (!studyDeskUser) {
     throw new AppError("برای این استیپ دسترسی ندارید", 403);
   }
 
   return studyDeskUser.conferences;
+};
+
+// admin
+
+
+
+
+export const getAllProjectsService = async () => {
+  const projectRepository = AppDataSource.getRepository(StudyDeskProject);
+
+  const projects = await projectRepository.find({
+    relations: {
+      studyDeskUser: {
+        user: true,
+   
+      },
+    },
+    order: {
+      created_at: "DESC",
+    },
+  });
+  const customResponse = projects.map((project) => ({
+    user:{
+      id: project.studyDeskUser.user.id,
+      name: project.studyDeskUser.user.username,
+      phone: project.studyDeskUser.user.phone,
+      role: project.studyDeskUser.user.role,
+   
+    },
+    id: project.id,
+    url: project.url,
+    rating: project.rating,
+    created_at: project.created_at,
+    status:project.status
+  }));
+
+  return customResponse;
+};
+
+
+
+
+interface ReviewProjectData {
+  projectId: string;
+  rating: number;
+  status: ProjectStatus;
+  adminMessage: string;
+  files?: Express.Multer.File[];
+}
+
+export const reviewProjectService = async (
+  data: ReviewProjectData,
+) => {
+  return await AppDataSource.transaction(async (manager) => {
+    const projectRepository = manager.getRepository(StudyDeskProject);
+    const attachmentRepository = manager.getRepository(
+      StudyDeskProjectAttachment,
+    );
+
+    const project = await projectRepository.findOne({
+      where: {
+        id: data.projectId,
+      },
+    });
+
+    if (!project) {
+      throw new AppError("Project not found", 404);
+    }
+
+    // ثبت ارزیابی ادمین
+    project.rating = data.rating;
+    project.status = data.status;
+    project.adminMessage = data.adminMessage;
+
+    await projectRepository.save(project);
+
+    // ثبت تصاویر ضمیمه
+    if (data.files && data.files.length > 0) {
+      const attachments = data.files.map((file) =>
+        attachmentRepository.create({
+          project,
+          url: `/upload/${file.filename}`,
+        }),
+      );
+
+      await attachmentRepository.save(attachments);
+    }
+
+    return await projectRepository.findOne({
+      where: {
+        id: data.projectId,
+      },
+      relations: {
+        attachments: true,
+      },
+    });
+  });
+};
+
+
+
+
+
+export const getAllConferencesService = async () => {
+  const conferenceRepository =
+    AppDataSource.getRepository(StudyDeskConference);
+
+  const conferences = await conferenceRepository.find({
+    relations: {
+      studyDeskUser: {
+        user: true,
+      },
+    },
+    order: {
+      created_at: "DESC",
+    },
+  });
+
+  const customResponse = conferences.map((conference) => ({
+    user: {
+      id: conference.studyDeskUser.user.id,
+      name: conference.studyDeskUser.user.username,
+      phone: conference.studyDeskUser.user.phone,
+      role: conference.studyDeskUser.user.role,
+    },
+
+    id: conference.id,
+    url: conference.url,
+    rating: conference.rating,
+    status: conference.status,
+    adminMessage: conference.adminMessage,
+    created_at: conference.created_at,
+  }));
+
+  return customResponse;
+};
+
+
+
+
+
+
+interface ReviewConferenceData {
+  conferenceId: string;
+  rating: number;
+  status: ConferenceStatus;
+  adminMessage: string;
+}
+
+export const reviewConferenceService = async (
+  data: ReviewConferenceData,
+) => {
+  const conferenceRepository =
+    AppDataSource.getRepository(StudyDeskConference);
+
+  const conference = await conferenceRepository.findOne({
+    where: {
+      id: data.conferenceId,
+    },
+  });
+
+  if (!conference) {
+    throw new AppError("Conference not found", 404);
+  }
+
+  conference.rating = data.rating;
+  conference.status = data.status;
+  conference.adminMessage = data.adminMessage;
+
+  const result = await conferenceRepository.save(conference);
+
+  return result;
 };

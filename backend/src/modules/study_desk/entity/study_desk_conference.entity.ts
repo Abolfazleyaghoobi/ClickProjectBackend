@@ -9,9 +9,19 @@ import {
   JoinColumn,
   Check,
   Index,
+  OneToMany,
 } from "typeorm";
 
 import { StudyDeskUser } from "./study_desk_user.entity";
+import { StudyDeskProjectAttachment } from "./study_desk_project_attachment.entity";
+
+
+export enum ConferenceStatus {
+  PENDING = "pending",
+  UNDER_REVIEW = "under-review",
+  NEEDS_REVISION = "needs-revision",
+  APPROVED = "approved",
+}
 
 @Entity("study_desk_conferences")
 @Check(
@@ -26,7 +36,6 @@ export class StudyDeskConference {
   })
   id!: string;
 
-  // ارتباط با کاربر و Step از طریق StudyDeskUser
   @ManyToOne(
     () => StudyDeskUser,
     (studyDeskUser) => studyDeskUser.conferences,
@@ -37,20 +46,43 @@ export class StudyDeskConference {
   @JoinColumn({ name: "study_desk_user_id" })
   studyDeskUser!: StudyDeskUser;
 
-  // مسیر فایل صوتی آپلود شده
+  // فایل صوتی کاربر
   @Column({
     type: "varchar",
     length: 500,
   })
   url!: string;
 
-  // امتیاز کنفرانس از 1 تا 10
+  // نمره ادمین
   @Column({
     type: "tinyint",
     unsigned: true,
     nullable: true,
   })
   rating!: number | null;
+
+  // وضعیت بررسی
+  @Column({
+    type: "enum",
+    enum: ConferenceStatus,
+    default: ConferenceStatus.PENDING,
+  })
+  status!: ConferenceStatus;
+
+  // توضیحات ادمین
+  @Column({
+    type: "text",
+    nullable: true,
+    name: "admin_message",
+  })
+  adminMessage!: string | null;
+
+  // تصاویر ضمیمه ادمین
+  @OneToMany(
+    () => StudyDeskProjectAttachment,
+    (attachment) => attachment.conference,
+  )
+  attachments!: StudyDeskProjectAttachment[];
 
   @CreateDateColumn({
     type: "datetime",
