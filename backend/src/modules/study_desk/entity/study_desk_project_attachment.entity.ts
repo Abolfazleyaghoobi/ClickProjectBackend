@@ -10,7 +10,6 @@ import {
 } from "typeorm";
 
 import { StudyDeskProject } from "./study_desk_projects.entity";
-import { StudyDeskConference } from "./study_desk_conference.entity";
 
 @Entity("study_desk_project_attachments")
 @Index(["project"])
@@ -32,17 +31,6 @@ export class StudyDeskProjectAttachment {
   @JoinColumn({ name: "project_id" })
   project!: StudyDeskProject;
 
-
-    // ارتباط تصویر با پروژه
-  @ManyToOne(
-    () => StudyDeskConference,
-    (project) => project.attachments,
-    {
-      onDelete: "CASCADE",
-    },
-  )
-  @JoinColumn({ name: "conference_id" })
-  conference!: StudyDeskConference;
   // آدرس تصویر ضمیمه‌شده توسط ادمین
   @Column({
     type: "varchar",

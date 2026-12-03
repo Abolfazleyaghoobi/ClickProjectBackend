@@ -14,8 +14,10 @@ import {
 import { ZodError } from "zod";
 import { AppError } from "../../shared/errors/app.error";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
-import { ProjectStatus } from "./entity/study_desk_projects.entity";
+
 import { ConferenceStatus } from "./entity/study_desk_conference.entity";
+import { ProjectStatus } from "./entity/StudyDeskProjectReview.entity";
+import { decodeToken } from "../../shared/utils/decode";
 
 export const createStudyDesk_controller: RequestHandler = async (
   req,
@@ -150,7 +152,7 @@ export const getConferencesController: RequestHandler = async (
     const conferences = await getConferencesService(
       user_id,
       Number(step_id),
-      course_id,
+  
     );
 
     res.status(200).json({
@@ -188,6 +190,11 @@ export const reviewProjectController: RequestHandler = async (
   next,
 ) => {
   try {
+    const {id}= decodeToken(req.cookies.admin_token);
+    
+    if(!id){
+      throw new AppError("شما مجاز به این عملیات نیستید", 401);
+    }
     const projectId = String(req.params.projectId);
     const { rating, status, adminMessage } = req.body;
 
@@ -223,8 +230,11 @@ export const reviewProjectController: RequestHandler = async (
       });
       return;
     }
-
+    if(typeof id !== "string"){
+      throw new AppError("wrong token", 401);
+    }
     const result = await reviewProjectService({
+      id,
       projectId,
       rating: parsedRating,
       status,
@@ -273,6 +283,7 @@ export const reviewConferenceController: RequestHandler = async (
   next,
 ) => {
   try {
+      const {id}= decodeToken(req.cookies.admin_token);
     const conferenceId = String(req.params.conferenceId);
     const { rating, status, adminMessage } = req.body;
 
@@ -307,7 +318,8 @@ export const reviewConferenceController: RequestHandler = async (
     }
 
     const result = await reviewConferenceService({
-      conferenceId,
+      id,
+      ConferenceId: conferenceId,
       rating: parsedRating,
       status,
       adminMessage,

@@ -14,6 +14,7 @@ import {
 
 import { StudyDeskUser } from "./study_desk_user.entity";
 import { StudyDeskProjectAttachment } from "./study_desk_project_attachment.entity";
+import { StudyDeskConfernceReview } from "./StudyDeskConfernceReview.entity";
 
 
 export enum ConferenceStatus {
@@ -53,36 +54,12 @@ export class StudyDeskConference {
   })
   url!: string;
 
-  // نمره ادمین
-  @Column({
-    type: "tinyint",
-    unsigned: true,
-    nullable: true,
-  })
-  rating!: number | null;
-
-  // وضعیت بررسی
-  @Column({
-    type: "enum",
-    enum: ConferenceStatus,
-    default: ConferenceStatus.PENDING,
-  })
-  status!: ConferenceStatus;
-
-  // توضیحات ادمین
-  @Column({
-    type: "text",
-    nullable: true,
-    name: "admin_message",
-  })
-  adminMessage!: string | null;
-
-  // تصاویر ضمیمه ادمین
-  @OneToMany(
-    () => StudyDeskProjectAttachment,
-    (attachment) => attachment.conference,
+  
+ @OneToMany(
+    () => StudyDeskConfernceReview,
+    (review) => review.Conference,
   )
-  attachments!: StudyDeskProjectAttachment[];
+  reviews!: StudyDeskConfernceReview[];
 
   @CreateDateColumn({
     type: "datetime",

@@ -1,4 +1,4 @@
-import { Not } from "typeorm";
+import { In, Not } from "typeorm";
 import { AppDataSource } from "../../databases/data-source";
 import { AppError } from "../../shared/errors/app.error";
 import { Course } from "../courses/entity/courses.entity";
@@ -7,9 +7,13 @@ import { User } from "../users/entities/users.entity";
 import { StepStatus, StudyDeskUser } from "./entity/study_desk_user.entity";
 
 import { createStudyDeskDto } from "./study_desk.dto";
-import { ProjectStatus, StudyDeskProject } from "./entity/study_desk_projects.entity";
+import {  StudyDeskProject } from "./entity/study_desk_projects.entity";
 import { ConferenceStatus, StudyDeskConference } from "./entity/study_desk_conference.entity";
 import { StudyDeskProjectAttachment } from "./entity/study_desk_project_attachment.entity";
+import { ProjectStatus, StudyDeskProjectReview } from "./entity/StudyDeskProjectReview.entity";
+import { projectRepository } from "../users/users.repository";
+import { AdminRole, Admins } from "../admin/entity/admin.entity";
+import { StudyDeskConfernceReview } from "./entity/StudyDeskConfernceReview.entity";
 
 export const studyDesk_Service = async (data: createStudyDeskDto) => {
   return await AppDataSource.transaction(async (manager) => {
@@ -125,13 +129,13 @@ export const uploadArchiveService = async (
   }
 
   // ذخیره پروژه
-  const project = projectRepo.create({
-    studyDeskUser,
-    url: `/upload/archives/${file.filename}`,
-    rating: null,
-  });
+  // const project = projectRepo.create({
+  //   studyDeskUser,
+  //   url: `/upload/archives/${file.filename}`,
+  //   rating: null,
+  // });
 
-  return await projectRepo.save(project);
+  // return await projectRepo.save(project);
 };
 
 export const getProjectsService = async (
@@ -148,9 +152,9 @@ const studyDeskUser = await studyDeskRepo.findOne({
   },
   relations: {
     projects: {
-      attachments: true,
+      attachments:true,
+      reviews:true
     },
-    
   },
 });
 
@@ -192,7 +196,6 @@ export const uploadConferenceService = async (
   const conference = conferenceRepo.create({
     studyDeskUser,
     url: `/upload/audio/${file.filename}`,
-    rating: null,
   });
 
   return await conferenceRepo.save(conference);
@@ -214,7 +217,10 @@ const studyDeskUser = await studyDeskRepo.findOne({
     steps: { id: stepId },
   },
   relations: {
-    conferences: true,
+    conferences: {
+      reviews:true
+    },
+
   },
 });
 
@@ -256,9 +262,9 @@ export const getAllProjectsService = async () => {
     },
     id: project.id,
     url: project.url,
-    rating: project.rating,
+   
     created_at: project.created_at,
-    status:project.status
+   
   }));
 
   return customResponse;
@@ -268,6 +274,7 @@ export const getAllProjectsService = async () => {
 
 
 interface ReviewProjectData {
+  id: string;
   projectId: string;
   rating: number;
   status: ProjectStatus;
@@ -283,6 +290,37 @@ export const reviewProjectService = async (
     const attachmentRepository = manager.getRepository(
       StudyDeskProjectAttachment,
     );
+    const adminRep= manager.getRepository(Admins);
+    const userRep= manager.getRepository(User);
+const project_r_repository = manager.getRepository(StudyDeskProjectReview);
+const dataAdmin={
+  name:""
+};
+    const admin= await adminRep.findOne({
+      where: {
+        id: data.id,
+      },
+    })
+  
+    if (!admin) {
+       const userAdmin= await userRep.findOne({
+      where: {
+        id: data.id,
+        role:In([
+          AdminRole.FIRST_CLASS_MENTOR,
+          AdminRole.MENTOR_MANAGER,
+          AdminRole.SECOND_CLASS_MENTOR,
+          AdminRole.SENIOR_MENTOR,
+          AdminRole.THIRD_CLASS_MENTOR,
+          AdminRole.TRAINEE_MENTOR,
+          
+
+        ]),
+      },
+    })
+    dataAdmin.name!=userAdmin?.username;
+    }
+
 
     const project = await projectRepository.findOne({
       where: {
@@ -293,13 +331,18 @@ export const reviewProjectService = async (
     if (!project) {
       throw new AppError("Project not found", 404);
     }
-
+    
     // ثبت ارزیابی ادمین
-    project.rating = data.rating;
-    project.status = data.status;
-    project.adminMessage = data.adminMessage;
+    const result= await project_r_repository.create({
+       project,
+      rating: data.rating,
+      nameAdmin:dataAdmin.name || admin?.phone,
+      status: data.status,
+      adminMessage: data.adminMessage,
+    })
+ 
 
-    await projectRepository.save(project);
+    await project_r_repository.save(result);
 
     // ثبت تصاویر ضمیمه
     if (data.files && data.files.length > 0) {
@@ -353,9 +396,6 @@ export const getAllConferencesService = async () => {
 
     id: conference.id,
     url: conference.url,
-    rating: conference.rating,
-    status: conference.status,
-    adminMessage: conference.adminMessage,
     created_at: conference.created_at,
   }));
 
@@ -368,33 +408,83 @@ export const getAllConferencesService = async () => {
 
 
 interface ReviewConferenceData {
-  conferenceId: string;
+   id: string;
+  ConferenceId: string;
   rating: number;
-  status: ConferenceStatus;
+  status: ProjectStatus;
   adminMessage: string;
+
 }
 
 export const reviewConferenceService = async (
   data: ReviewConferenceData,
 ) => {
-  const conferenceRepository =
-    AppDataSource.getRepository(StudyDeskConference);
+  return await AppDataSource.transaction(async (manager) => {
+    const conferenceRepository = manager.getRepository(StudyDeskConference);
+  
+    const adminRep= manager.getRepository(Admins);
+    const userRep= manager.getRepository(User);
+const conference_r_repository = manager.getRepository(StudyDeskConfernceReview);
+const dataAdmin={
+  name:""
+};
+    const admin= await adminRep.findOne({
+      where: {
+        id: data.id,
+      },
+    })
+  
+    if (!admin) {
+       const userAdmin= await userRep.findOne({
+      where: {
+        id: data.id,
+        role:In([
+          AdminRole.FIRST_CLASS_MENTOR,
+          AdminRole.MENTOR_MANAGER,
+          AdminRole.SECOND_CLASS_MENTOR,
+          AdminRole.SENIOR_MENTOR,
+          AdminRole.THIRD_CLASS_MENTOR,
+          AdminRole.TRAINEE_MENTOR,
+          
 
-  const conference = await conferenceRepository.findOne({
-    where: {
-      id: data.conferenceId,
-    },
+        ]),
+      },
+    })
+    dataAdmin.name!=userAdmin?.username;
+    }
+
+
+    const confernce = await conferenceRepository.findOne({
+      where: {
+        id: data.ConferenceId,
+      },
+    });
+
+    if (!confernce) {
+      throw new AppError("confernce not found", 404);
+    }
+    
+    // ثبت ارزیابی ادمین
+    const result= await conference_r_repository.create({
+       Conference: confernce,
+      rating: data.rating,
+      nameAdmin:dataAdmin.name || admin?.phone,
+      status: data.status,
+      adminMessage: data.adminMessage,
+    })
+ 
+
+    await conference_r_repository.save(result);
+
+  
+
+    return await conferenceRepository.findOne({
+      where: {
+        id: data.ConferenceId,
+      },
+      relations: {
+        reviews:true
+      },
+    });
   });
-
-  if (!conference) {
-    throw new AppError("Conference not found", 404);
-  }
-
-  conference.rating = data.rating;
-  conference.status = data.status;
-  conference.adminMessage = data.adminMessage;
-
-  const result = await conferenceRepository.save(conference);
-
-  return result;
 };

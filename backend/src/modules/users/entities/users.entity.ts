@@ -1,3 +1,4 @@
+
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -7,14 +8,17 @@ import {
   DeleteDateColumn,
   Index,
   OneToMany,
+  OneToOne,
 } from "typeorm";
-import { OneToOne } from "typeorm";
+
 import { UserProfile } from "./userProfile.entity";
 import { UserToken } from "./accountToken.entity";
 import { UserCertificate } from "./userCertificate.entity";
 import { Project } from "./userProject.entity";
 import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
 import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
+
+
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -25,6 +29,7 @@ export enum AdminRole {
   TRAINEE_MENTOR = "trainee_mentor",
   USER = "user",
 }
+
 export enum UserStatus {
   ACTIVE = "active",
   INACTIVE = "inactive",
@@ -90,21 +95,34 @@ export class User {
   @Column({ type: "int", unsigned: true, default: 0 })
   step_balance!: number;
 
-  @OneToOne(() => UserProfile, (profile: UserProfile) => profile.user)
+  @OneToOne(() => UserProfile, (profile) => profile.user)
   profile!: UserProfile;
 
-  @OneToOne(() => UserToken, (profile: UserToken) => profile.user)
+  @OneToOne(() => UserToken, (profile) => profile.user)
   AccountToken!: UserToken;
 
-  @OneToMany(() => Project, (project: Project) => project.user)
+  @OneToMany(() => Project, (project) => project.user)
   projects!: Project[];
-  @OneToMany(() => UserCertificate, (userCertificate) => userCertificate.user)
+
+  @OneToMany(
+    () => UserCertificate,
+    (userCertificate) => userCertificate.user,
+  )
   certificates!: UserCertificate[];
-  @OneToMany(() => PhoneVerificationCode, (otp) => otp.user)
+
+  @OneToMany(
+    () => PhoneVerificationCode,
+    (otp) => otp.user,
+  )
   phone_verification_codes!: PhoneVerificationCode[];
 
-  @OneToMany(()=>StudyDeskUser, (studyDeskUser)=>studyDeskUser.user)
+  @OneToMany(
+    () => StudyDeskUser,
+    (studyDeskUser) => studyDeskUser.user,
+  )
   study_desk_users!: StudyDeskUser[];
+
+  
   @Column({
     type: "datetime",
     nullable: true,
