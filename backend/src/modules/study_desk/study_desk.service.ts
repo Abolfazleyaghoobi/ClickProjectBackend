@@ -147,7 +147,10 @@ const studyDeskUser = await studyDeskRepo.findOne({
     steps: { id: stepId },
   },
   relations: {
-    projects: true,
+    projects: {
+      attachments: true,
+    },
+    
   },
 });
 
