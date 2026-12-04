@@ -290,7 +290,7 @@ export const getCourseByIdForAdmin_controller: RequestHandler = async (
   next,
 ) => {
   try {
-    const cookeId = req.cookies.access_token;
+    const cookeId = req.cookies.admin_token;
     if (cookeId) {
       const decoded = decodeToken(cookeId);
 
