@@ -290,35 +290,15 @@ export const getCourseByIdForAdmin_controller: RequestHandler = async (
   next,
 ) => {
   try {
-    const cookeId = req.cookies.admin_token;
-    if (cookeId) {
-      const decoded = decodeToken(cookeId);
-
-      if (!decoded || typeof decoded === "string") {
-        throw new AppError("Invalid token", 401);
-      }
-
-      const id = Number(req.params.id);
-
-      if (!Number.isInteger(id) || id <= 0) {
-        throw new AppError("Invalid course ID", 400);
-      }
-
-      const result = await getCourseByIdForAdmin_service(id, decoded.id);
-     return res.status(200).json({
-        message: result,
-      });
-    }
-
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
       throw new AppError("Invalid course ID", 400);
     }
 
-    const result = await getCourseById_service(id);
+    const result = await getCourseByIdForAdmin_service(id);
 
-    res.status(200).json({
+    return res.status(200).json({
       message: result,
     });
   } catch (error) {
