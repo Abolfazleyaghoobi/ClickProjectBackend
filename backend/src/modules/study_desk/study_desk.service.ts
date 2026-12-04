@@ -382,6 +382,7 @@ export const getAllConferencesService = async () => {
       studyDeskUser: {
         user: true,
       },
+      reviews:true
     },
     order: {
       created_at: "DESC",
@@ -395,7 +396,7 @@ export const getAllConferencesService = async () => {
       phone: conference.studyDeskUser.user.phone,
       role: conference.studyDeskUser.user.role,
     },
-
+    reviews:conference.reviews,
     id: conference.id,
     url: conference.url,
     created_at: conference.created_at,
