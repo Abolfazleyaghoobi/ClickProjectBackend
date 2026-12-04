@@ -5,6 +5,7 @@ import {
   deleteCourse_service,
   getAllCourse_service,
   getCourseById_service,
+  getCourseByIdForAdmin_service,
   updateCourse_service,
 } from "./courses.service";
 import { createCourseSchema, updateCourseSchema } from "./courses.validation";
@@ -28,6 +29,7 @@ export const createCourse_controller: RequestHandler = async (
     const files = req.files as Express.Multer.File[];
 
     const courseImage = files.find((file) => file.fieldname === "image_url");
+   
 
     if (!courseImage) {
       throw new AppError("تصویر دوره ارسال نشده است", 400);
@@ -261,6 +263,48 @@ export const getCourseById_controller: RequestHandler = async (
       }
 
       const result = await getCourseById_service(id, decoded.id);
+     return res.status(200).json({
+        message: result,
+      });
+    }
+
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError("Invalid course ID", 400);
+    }
+
+    const result = await getCourseById_service(id);
+
+    res.status(200).json({
+      message: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCourseByIdForAdmin_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const cookeId = req.cookies.access_token;
+    if (cookeId) {
+      const decoded = decodeToken(cookeId);
+
+      if (!decoded || typeof decoded === "string") {
+        throw new AppError("Invalid token", 401);
+      }
+
+      const id = Number(req.params.id);
+
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError("Invalid course ID", 400);
+      }
+
+      const result = await getCourseByIdForAdmin_service(id, decoded.id);
      return res.status(200).json({
         message: result,
       });

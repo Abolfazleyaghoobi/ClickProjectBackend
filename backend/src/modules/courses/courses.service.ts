@@ -133,6 +133,7 @@ export const updateCourse_service = async (
 ) => {
   let oldCoverImage: string | null = null;
 
+
   try {
     const result = await AppDataSource.manager.transaction(async (manager) => {
       // Repositories
@@ -705,6 +706,86 @@ export const getCourseById_service = async (
     step_status: studyDesk.step_status,
   };
 });
+
+  return {
+    ...course,
+    steps: updatedSteps,
+  };
+};
+
+export const getCourseByIdForAdmin_service = async (
+  id: number,
+  userID?: string,
+) => {
+  const course = await coursesRepository.findOne({
+    where: { id },
+    relations: {
+      steps: {
+        image: true,
+        links: true,
+        Research: true,
+        Conference: true,
+      },
+    },
+  });
+
+  if (!course) {
+    throw new AppError("course not found", 404);
+  }
+
+  let studyDeskUsers: any[] = [];
+
+  if (userID) {
+    const user = await usersRepository.findOne({
+      where: { id: userID },
+    });
+
+    if (!user) {
+      throw new AppError("user not found", 404);
+    }
+
+    studyDeskUsers = await studyDesk_Repository.find({
+      where: {
+        user: { id: userID },
+        steps: {
+          course: { id },
+        },
+      },
+      relations: {
+        steps: true,
+      },
+    });
+  }
+
+  const studyDeskMap = new Map(
+    studyDeskUsers.map((item) => [item.steps.id, item]),
+  );
+
+  // فقط Stepهای خریداری‌شده که locked هستند فعال می‌شوند
+  const recordsToUpdate = studyDeskUsers.filter(
+    (item) => item.step_status === StepStatus.LOCKED,
+  );
+
+  if (recordsToUpdate.length > 0) {
+    for (const item of recordsToUpdate) {
+      item.step_status = StepStatus.ACTIVE;
+    }
+
+    await studyDesk_Repository.save(recordsToUpdate);
+  }
+
+  // نمایش تمام اطلاعات تمام Stepها
+  const updatedSteps = course.steps.map((step) => {
+    const studyDesk = studyDeskMap.get(step.id);
+
+    return {
+      ...step,
+      is_purchased: !!studyDesk,
+      step_status: studyDesk
+        ? studyDesk.step_status
+        : StepStatus.LOCKED,
+    };
+  });
 
   return {
     ...course,
