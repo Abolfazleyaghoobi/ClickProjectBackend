@@ -243,8 +243,9 @@ export const getAllProjectsService = async () => {
     relations: {
       studyDeskUser: {
         user: true,
-   
       },
+      reviews:true,
+      attachments:true
     },
     order: {
       created_at: "DESC",
@@ -258,6 +259,9 @@ export const getAllProjectsService = async () => {
       role: project.studyDeskUser.user.role,
    
     },
+    reviews:project.reviews,
+    attachments:project.attachments,
+    
     id: project.id,
     url: project.url,
    
