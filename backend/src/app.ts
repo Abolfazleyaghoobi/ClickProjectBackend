@@ -24,7 +24,7 @@ app.use(appConfig.apiPrefix,apiRoute)
 
 // upload files
 app.use(
-  "/uploads",
+  "/upload",
   express.static(path.resolve(process.cwd(), "backend/upload/")),
 );
 
