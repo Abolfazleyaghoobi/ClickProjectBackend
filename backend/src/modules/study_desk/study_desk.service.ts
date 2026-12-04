@@ -112,6 +112,7 @@ export const uploadArchiveService = async (
   file: Express.Multer.File,
   courseId: number,
 ) => {
+
   const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
   const projectRepo = AppDataSource.getRepository(StudyDeskProject);
 
@@ -120,7 +121,7 @@ export const uploadArchiveService = async (
     where: {
       user: { id: userId },
       steps: { id: stepId },
-      course: { id: courseId },
+      
     },
   });
 
@@ -129,19 +130,17 @@ export const uploadArchiveService = async (
   }
 
   // ذخیره پروژه
-  // const project = projectRepo.create({
-  //   studyDeskUser,
-  //   url: `/upload/archives/${file.filename}`,
-  //   rating: null,
-  // });
+  const project = projectRepo.create({
+    studyDeskUser,
+    url: `/upload/archives/${file.filename}`,
+  });
 
-  // return await projectRepo.save(project);
+  return await projectRepo.save(project);
 };
 
 export const getProjectsService = async (
   userId: string,
   stepId: number,
-    courseId: number,
 ) => {
   const studyDeskRepo = AppDataSource.getRepository(StudyDeskUser);
 
@@ -183,7 +182,6 @@ export const uploadConferenceService = async (
     where: {
       user: { id: userId },
       steps: { id: stepId },
-      course: { id: courseId },
     },
   
   });

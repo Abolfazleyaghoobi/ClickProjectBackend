@@ -85,15 +85,15 @@ export const uploadArchiveController: RequestHandler = async (
 
 export const getProjectsController: RequestHandler = async (req, res, next) => {
   try {
-    const { user_id, course_id, step_id } = req.body;
+    const { user_id, step_id } = req.body;
 
-    if (!user_id || !course_id || !step_id) {
+    if (!user_id || !step_id) {
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
     const projects = await getProjectsService(
       user_id,
       Number(step_id),
-      course_id,
+    
     );
 
     res.status(200).json({
