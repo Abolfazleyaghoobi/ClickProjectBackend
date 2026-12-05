@@ -6,7 +6,7 @@ import { steps } from "../courses/entity/step.entity";
 import { User } from "../users/entities/users.entity";
 import { StepStatus, StudyDeskUser } from "./entity/study_desk_user.entity";
 
-import { createStudyDeskDto } from "./study_desk.dto";
+import { createStudyDeskDto, ReviewConferenceData, ReviewProjectData } from "./study_desk.dto";
 import {  StudyDeskProject } from "./entity/study_desk_projects.entity";
 import { ConferenceStatus, StudyDeskConference } from "./entity/study_desk_conference.entity";
 import { StudyDeskProjectAttachment } from "./entity/study_desk_project_attachment.entity";
@@ -275,14 +275,7 @@ export const getAllProjectsService = async () => {
 
 
 
-interface ReviewProjectData {
-  id: string;
-  projectId: string;
-  rating: number;
-  status: ProjectStatus;
-  adminMessage: string;
-  files?: Express.Multer.File[];
-}
+
 
 export const reviewProjectService = async (
   data: ReviewProjectData,
@@ -410,14 +403,7 @@ export const getAllConferencesService = async () => {
 
 
 
-interface ReviewConferenceData {
-   id: string;
-  ConferenceId: string;
-  rating: number;
-  status: ProjectStatus;
-  adminMessage: string;
 
-}
 
 export const reviewConferenceService = async (
   data: ReviewConferenceData,
