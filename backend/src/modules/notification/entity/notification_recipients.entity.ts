@@ -28,8 +28,11 @@ export class NotificationRecipient {
   @JoinColumn({ name: 'notification_id' })
   notification!: Notification;
 
-  @Column({ type: 'int' })
-  user_id!: number;
+@Column({
+  type: 'bigint',
+  unsigned: true,
+})
+user_id!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })

@@ -47,8 +47,11 @@ export class Notification {
   })
   audience_type!: string;
 
-  @Column({ type: 'int' })
-  created_by!: number;
+@Column({
+  type: 'bigint',
+  unsigned: true,
+})
+created_by!: string;
 
   @ManyToOne(() => Admins, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'created_by' })
