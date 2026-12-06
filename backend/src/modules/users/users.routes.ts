@@ -68,3 +68,7 @@ globalRouter.get("/getcourse_user_i/:id",getCourseById_controller);
 // get all course for user 
 globalRouter.get('/getcourse_user',getAllCourse_controller)
 
+
+
+
+

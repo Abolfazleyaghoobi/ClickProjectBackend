@@ -1,6 +1,6 @@
 export enum AudienceType {
   ALL = 'all',
-  SELECTED = 'selected',
+  USER = 'user',
 }
 
 export type NotificationContentBlock =
@@ -13,3 +13,12 @@ export type NotificationContentBlock =
       url: string;
       alt?: string;
     };
+
+
+export interface CreateNotification {
+  sender_name: string;
+  title: string;
+  content: NotificationContentBlock[];
+  audience_type?: AudienceType;
+  audience_ids_user?: string[];
+}

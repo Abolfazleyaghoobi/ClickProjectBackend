@@ -41,11 +41,11 @@ export class Notification {
   content!: NotificationContentBlock[];
 
   @Column({
-    type: 'varchar',
-   length:3,
-    default: "All",
+    type: "enum",
+    enum: AudienceType,
+    default: AudienceType.ALL,
   })
-  audience_type!: string;
+  audience_type!: AudienceType;
 
 @Column({
   type: 'bigint',
