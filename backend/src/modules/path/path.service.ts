@@ -33,7 +33,7 @@ export const pathCreate_service = async (
     key: data.key,
     title: data.title,
     description: data.description,
-    image_ulr: `/uploads/${imageCoverPath!.filename}`,
+    image_ulr: `/upload/${imageCoverPath!.filename}`,
     is_published: data.is_published,
   });
   await pathRepository.save(path);
@@ -84,7 +84,7 @@ export const pathUpdate_service = async (
   const imgCoverPath = files?.image_url?.[0];
 
   if (imgCoverPath) {
-    updateData.image_ulr = `/uploads/${imgCoverPath.filename}`;
+    updateData.image_ulr = `/upload/${imgCoverPath.filename}`;
   }
 
   // Check empty update

@@ -9,7 +9,7 @@ export const notificationContentBlockSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("image"),
-    url: z.url(),
+    url: z.string(),
     alt: z.string().optional(),
   }),
 ]);

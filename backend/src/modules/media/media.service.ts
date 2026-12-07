@@ -22,11 +22,11 @@ export const updateProfileIMG_service = async (
   const updateData: Partial<typeof profile> = {};
 
   if (data.profileImage) {
-    updateData.avatar_url = `/uploads/${data.profileImage.filename}`;
+    updateData.avatar_url = `/upload/${data.profileImage.filename}`;
   }
 
   if (data.bannerImage) {
-    updateData.banner_url = `/uploads/${data.bannerImage.filename}`;
+    updateData.banner_url = `/upload/${data.bannerImage.filename}`;
   }
 
   if (!Object.keys(updateData).length) {
@@ -51,7 +51,7 @@ export const updateProfileIMG_service = async (
 
   for (const file of filesToDelete) {
     const filename = path.basename(file);
-    const filePath = path.resolve(process.cwd(), "uploads", filename);
+    const filePath = path.resolve(process.cwd(), "upload", filename);
 
     await unlink(filePath).catch(() => {
       // در صورت نبود فایل، آپدیت دیتابیس همچنان موفق است.

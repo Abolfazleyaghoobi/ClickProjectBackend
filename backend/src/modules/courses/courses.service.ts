@@ -43,7 +43,7 @@ export const createCourse_servise = async (
       const course = courseRepo.create({
         title: data.title,
         description: data.description,
-        image_ulr: `/uploads/${courseImage.filename}`,
+        image_ulr: `/upload/${courseImage.filename}`,
         is_published: data.is_published,
       });
 
@@ -100,7 +100,7 @@ export const createCourse_servise = async (
 
         for (const imageFile of stepImages) {
           const image = imageRepo.create({
-            url: `/uploads/${imageFile.filename}`,
+            url: `/upload/${imageFile.filename}`,
             step: step,
           });
 
@@ -111,7 +111,7 @@ export const createCourse_servise = async (
         id: course.id,
         title: course.title,
         description: course.description,
-        image_ulr: `/uploads/${courseImage.filename}`,
+        image_ulr: `/upload/${courseImage.filename}`,
         is_published: course.is_published,
       };
       return course;
@@ -171,7 +171,7 @@ export const updateCourse_service = async (
 
       if (coverImage) {
         oldCoverImage = course.image_ulr;
-        updateData.image_ulr = `/uploads/${coverImage.filename}`;
+        updateData.image_ulr = `/upload/${coverImage.filename}`;
       }
 
       if (Object.keys(updateData).length > 0) {
@@ -376,7 +376,7 @@ export const updateCourse_service = async (
 
           for (const imageFile of stepImages) {
             const newImage = imageRepo.create({
-              url: `/uploads/${imageFile.filename}`,
+              url: `/upload/${imageFile.filename}`,
               step: targetStep,
             });
 

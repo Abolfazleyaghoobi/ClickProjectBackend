@@ -176,7 +176,7 @@ export const updateProfile_service = async (
   const avatarFile = files?.avatar_url?.[0];
 
   if (avatarFile) {
-    updateData.avatar_url = `/uploads/${avatarFile.filename}`;
+    updateData.avatar_url = `/upload/${avatarFile.filename}`;
   } else if (data.avatar_url === null) {
     updateData.avatar_url = null;
   }
@@ -185,7 +185,7 @@ export const updateProfile_service = async (
   const bannerFile = files?.banner_url?.[0];
 
   if (bannerFile) {
-    updateData.banner_url = `/uploads/${bannerFile.filename}`;
+    updateData.banner_url = `/upload/${bannerFile.filename}`;
   } else if (data.banner_url === null) {
     updateData.banner_url = null;
   }

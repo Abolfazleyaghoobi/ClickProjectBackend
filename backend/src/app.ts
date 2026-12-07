@@ -15,7 +15,10 @@ app.use(
     crossOriginResourcePolicy: { policy: "cross-origin" },
   }),
 );
-app.use(cors());
+app.use(cors({
+  origin:"http://localhost:3000",
+  credentials: true
+}));
 app.use(express.json());
 app.use(cookieParser());
 app.use(appConfig.apiPrefix,apiRoute)

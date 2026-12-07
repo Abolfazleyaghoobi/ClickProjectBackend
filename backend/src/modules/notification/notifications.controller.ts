@@ -17,7 +17,7 @@ export const uploadIMG_notifications_controller: RequestHandler = async (
       throw new AppError("image is not exist", 400);
     }
     res.status(201).json({
-        image_url:`/uploads/${file.filename}`
+        image_url:`/upload/${file.filename}`
     })
   } catch (error:any) {
     return next(error)
@@ -28,9 +28,11 @@ export const uploadIMG_notifications_controller: RequestHandler = async (
 };
 
 export const create_notifications_controller: RequestHandler = async (req,res,next)=>{
+  console.log('req.body', req.body)
   try {
     const decode= decodeToken(req.cookies.admin_token)
     const data= createNotificationSchema.parse(req.body)
+  
 
     const result = await create_notification_service(data,decode.id)
 
