@@ -20,3 +20,12 @@ export const createNotificationSchema = z.object({
   audience_type: z.enum(AudienceType),
   audience_ids_user: z.array(z.string()).optional(),
 });
+
+
+export const updateNotificationSchema = z.object({
+  sender_name: z.string().min(1).max(50).optional(),
+  title: z.string().min(1).max(50).optional(),
+  content: z.array(notificationContentBlockSchema).optional(),
+  audience_type: z.enum(AudienceType).optional(),
+  audience_ids_user: z.array(z.string()).optional(),
+});

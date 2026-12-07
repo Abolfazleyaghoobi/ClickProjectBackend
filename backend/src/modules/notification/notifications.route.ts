@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { create_notifications_controller, delete_notification_by_id_controller, get_all_notification_user_controller, get_notification_by_id_controller, get_notification_by_id_user_controller, get_notifications_controller, uploadIMG_notifications_controller } from "./notifications.controller";
+import { create_notifications_controller, delete_notification_by_id_controller, get_all_notification_user_controller, get_notification_by_id_controller, get_notification_by_id_user_controller, get_notifications_controller, update_notification_controller, uploadIMG_notifications_controller } from "./notifications.controller";
 import { imageUpload } from "../media/media.upload";
 import { authenticateAdmin, isAccessAdmin } from "../../shared/middlewares/isAdmin.middleware";
 
@@ -21,6 +21,9 @@ notificationsRouter.get("/admin/notifications/:id",  authenticateAdmin,
 notificationsRouter.delete("/admin/notifications/:id",  authenticateAdmin,
   isAccessAdmin,delete_notification_by_id_controller)
 
+
+  notificationsRouter.patch("/admin/notifications/:notifID",  authenticateAdmin,
+  isAccessAdmin,update_notification_controller)
 
 // user 
 notificationsRouter.post("/user/notifications", get_all_notification_user_controller)

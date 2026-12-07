@@ -1,9 +1,9 @@
 import { RequestHandler } from "express";
 import { AppError } from "../../shared/errors/app.error";
-import { createNotificationSchema } from "./notifications.validation";
+import { createNotificationSchema, updateNotificationSchema } from "./notifications.validation";
 import { ZodError } from "zod";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
-import { create_notification_service, delete_notification_by_id_service, get_all_notifications_service, get_all_notifications_user_service, get_notification_by_id_service, get_notification_by_id_user_service } from "./notifications.service";
+import { create_notification_service, delete_notification_by_id_service, get_all_notifications_service, get_all_notifications_user_service, get_notification_by_id_service, get_notification_by_id_user_service, update_notification_service } from "./notifications.service";
 import { decodeToken } from "../../shared/utils/decode";
 
 export const uploadIMG_notifications_controller: RequestHandler = async (
@@ -112,7 +112,33 @@ export const delete_notification_by_id_controller: RequestHandler = async (req,r
   }
 }
 
+export const update_notification_controller:RequestHandler= async (req,res,next)=>{
+  try {
+    const {notifID}= req.params;
+    const data = updateNotificationSchema.parse(req.body);
+    const result = await update_notification_service(+notifID,data)
 
+    res.status(200).json({
+      message:"notification update successfully",
+      data:result
+    })
+  } catch (err) {
+          if (err instanceof ZodError) {
+          const zodERR = err.issues.map((issue: any) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          }));
+    
+          return next(
+            new AppError("Validation failed", 400, {
+              errors: zodERR,
+            }),
+          );
+        }
+    
+        return next(mapDatabaseError(err));
+  }
+}
 // user
 
 export const get_all_notification_user_controller: RequestHandler = async (req,res,next)=>{

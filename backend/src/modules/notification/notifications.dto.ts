@@ -22,3 +22,10 @@ export interface CreateNotification {
   audience_type?: AudienceType;
   audience_ids_user?: string[];
 }
+export interface updateNotification {
+  sender_name?: string;
+  title?: string;
+  content?: NotificationContentBlock[];
+  audience_type?: AudienceType;
+  audience_ids_user?: string[];
+}

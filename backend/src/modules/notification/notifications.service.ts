@@ -5,7 +5,7 @@ import { Admins } from "../admin/entity/admin.entity";
 import { usersRepository } from "../users/users.repository";
 import { NotificationRecipient } from "./entity/notification_recipients.entity";
 import { Notification } from "./entity/notifications.entity";
-import { AudienceType, CreateNotification } from "./notifications.dto";
+import { AudienceType, CreateNotification, updateNotification } from "./notifications.dto";
 import {
   notifications_repository,
   s_user_notifications_repository,
@@ -214,3 +214,16 @@ export const get_notification_by_id_user_service = async (
     return notification_user_s;
   });
 };
+
+
+export const update_notification_service = async(id:number,data:updateNotification)=>{
+  const notif = await notifications_repository.findOneBy({ id: id });
+  
+    if (!notif) {
+      throw new AppError("Project not found", 404);
+    }
+  
+    Object.assign(notif, data);
+  
+    return await notifications_repository.save(notif);
+}
