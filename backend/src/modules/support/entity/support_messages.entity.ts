@@ -8,7 +8,7 @@ import {
   JoinColumn,
 } from "typeorm";
 import { SupportConversation } from "./support_conversations.entity";
-import { AdminRole } from "../../modules/admin/entity/admin.entity";
+import { AdminRole } from "../../admin/entity/admin.entity";
 
 export enum SenderType {
   USER = "user",
