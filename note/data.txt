@@ -1,6 +1,6 @@
 برای تبدیل اینتیتی به میگرشن
 
-❯ npx tsx ./node_modules/typeorm/cli.js migration:generate backend/src/databases/migrations/notif -d backend/src/databases/data-source.ts
+❯ npx tsx ./node_modules/typeorm/cli.js migration:generate backend/src/databases/migrations/support -d backend/src/databases/data-source.ts
 
 
 برای ساخت جدول از میگرشن 

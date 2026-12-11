@@ -8,12 +8,17 @@ import {
   JoinColumn,
 } from "typeorm";
 import { SupportConversation } from "./support_conversations.entity";
-import { AdminRole } from "../../admin/entity/admin.entity";
+
+
+
+
 
 export enum SenderType {
   USER = "user",
   SUPPORT = "support",
 }
+
+
 @Entity("support_messages")
 @Index("idx_messages_conversation_id", ["conversationId"])
 @Index("idx_messages_created_at", ["createdAt"])

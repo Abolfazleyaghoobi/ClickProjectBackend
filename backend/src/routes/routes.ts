@@ -9,6 +9,7 @@ import { coursesRouter } from "../modules/courses/courses.route";
 import { coursesPathRouter } from "../modules/courses_path/courses_path.route";
 import { studyDeskRouter } from "../modules/study_desk/study_desk.route";
 import { notificationsRouter } from "../modules/notification/notifications.route";
+import { supportRouter } from "../modules/support/support.route";
 
 
 export const  apiRoute=Router();
@@ -51,3 +52,6 @@ apiRoute.use("/study_desk",studyDeskRouter)
 
 // notification 
 apiRoute.use("/notification",notificationsRouter)
+
+// route  support
+apiRoute.use("/support",supportRouter)

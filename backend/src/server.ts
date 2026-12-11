@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import app from "./app";
 import { env } from "./configs/env";
 import { AppDataSource } from "./databases/data-source";
+import { initializeSocket } from "./socket_io";
 // import { initializeSocket } from "./support/socketio/socket";
 
 async function bootstrap() {
@@ -13,7 +14,7 @@ async function bootstrap() {
 
     const httpServer = createServer(app);
 
-    // initializeSocket(httpServer);
+    initializeSocket(httpServer);
 
     httpServer.listen(env.PORT, () => {
       console.log(`Server is running on http://localhost:${env.PORT}`);

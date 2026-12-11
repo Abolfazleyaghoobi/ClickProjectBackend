@@ -33,7 +33,7 @@ export const createStudyDesk_controller: RequestHandler = async (
       data: result,
     });
   } catch (err) {
-    console.log("err", err);
+  
     if (err instanceof ZodError) {
       const zodERR = err.issues.map((issue: any) => ({
         field: issue.path.join("."),

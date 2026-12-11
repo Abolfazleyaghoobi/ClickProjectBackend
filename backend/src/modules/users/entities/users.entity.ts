@@ -17,8 +17,7 @@ import { UserCertificate } from "./userCertificate.entity";
 import { Project } from "./userProject.entity";
 import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
 import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
-
-
+import { SupportConversation } from "../../support/entity/support_conversations.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -98,7 +97,14 @@ export class User {
   @OneToOne(() => UserProfile, (profile) => profile.user)
   profile!: UserProfile;
 
-  @OneToOne(() => UserToken, (profile) => profile.user)
+  // رابطه یک به یک با کانورسیشن پشتیبانی
+  @OneToOne(
+    () => SupportConversation,
+    (conversation) => conversation.user,
+  )
+  message!: SupportConversation;
+
+  @OneToOne(() => UserToken, (token) => token.user)
   AccountToken!: UserToken;
 
   @OneToMany(() => Project, (project) => project.user)
@@ -122,7 +128,6 @@ export class User {
   )
   study_desk_users!: StudyDeskUser[];
 
-  
   @Column({
     type: "datetime",
     nullable: true,
