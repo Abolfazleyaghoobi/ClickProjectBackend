@@ -7,7 +7,7 @@ import { AdminRole } from "../../modules/admin/entity/admin.entity";
 
 export const authenticateAdmin: RequestHandler = (req, res, next) => {
   try {
-    const token = req.cookies.access_token;
+    const token = req.cookies.admin_token;
 
     const isVerify = jwt.verify(token, env.JWT_SECRET);
     if (typeof isVerify === "string" || !isVerify.id) {
@@ -20,7 +20,7 @@ export const authenticateAdmin: RequestHandler = (req, res, next) => {
 };
 
 export const isAccessAdmin: RequestHandler = async (req, res, next) => {
-  const decode = jwt.decode(req.cookies.access_token);
+  const decode = jwt.decode(req.cookies.admin_token);
   if (!decode || typeof decode === "string") {
     throw new AppError("Invalid token", 401);
   }

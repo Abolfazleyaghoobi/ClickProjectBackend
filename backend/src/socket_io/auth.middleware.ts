@@ -12,7 +12,7 @@ export async function socketAuth(
       socket.handshake.headers.cookie ?? ""
     );
 
-    const token = cookies.access_token;
+    const token = cookies.access_token || cookies.admin_token;
 
     if (!token) {
       return next(new Error("UNAUTHORIZED"));
