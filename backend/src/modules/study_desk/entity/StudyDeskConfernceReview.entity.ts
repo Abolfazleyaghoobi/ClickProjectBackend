@@ -12,7 +12,8 @@ import {
 
 import { StudyDeskProject } from "./study_desk_projects.entity";
 import { StudyDeskConference } from "./study_desk_conference.entity";
-
+import { UserMentors } from "../../admin/entity/user.admin.entity";
+import { Admins } from "../../admin/entity/admin.entity";
 
 export enum ProjectStatus {
   PENDING = "pending",
@@ -27,7 +28,6 @@ export enum ProjectStatus {
   "rating IS NULL OR (rating >= 1 AND rating <= 10)",
 )
 @Index(["Conference"])
-
 export class StudyDeskConfernceReview {
   @PrimaryGeneratedColumn({
     type: "bigint",
@@ -49,6 +49,29 @@ export class StudyDeskConfernceReview {
   })
   nameAdmin!: string | null;
 
+  // ارتباط با منتور ارزیاب
+ @ManyToOne(
+  () => UserMentors,
+  (mentor) => mentor.conferenceReviews,
+  {
+    nullable: true,
+    onDelete: "RESTRICT",
+  },
+)
+@JoinColumn({ name: "mentor_id" })
+mentor!: UserMentors | null;
+
+  // ارتباط با ادمین ارزیاب
+@ManyToOne(
+  () => Admins,
+  (admin) => admin.conferenceReviews,
+  {
+    nullable: true,
+    onDelete: "RESTRICT",
+  },
+)
+@JoinColumn({ name: "admin_id" })
+admin!: Admins | null;
   // نمره پروژه
   @Column({
     type: "tinyint",

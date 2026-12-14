@@ -11,7 +11,8 @@ import {
 } from "typeorm";
 
 import { StudyDeskProject } from "./study_desk_projects.entity";
-
+import { UserMentors } from "../../admin/entity/user.admin.entity";
+import { Admins } from "../../admin/entity/admin.entity";
 
 export enum ProjectStatus {
   PENDING = "pending",
@@ -26,7 +27,6 @@ export enum ProjectStatus {
   "rating IS NULL OR (rating >= 1 AND rating <= 10)",
 )
 @Index(["project"])
-
 export class StudyDeskProjectReview {
   @PrimaryGeneratedColumn({
     type: "bigint",
@@ -48,6 +48,21 @@ export class StudyDeskProjectReview {
   })
   nameAdmin!: string | null;
 
+  // ارتباط با منتور ارزیاب
+  @ManyToOne(() => UserMentors, (mentor) => mentor.reviews, {
+    nullable: true,
+    onDelete: "RESTRICT",
+  })
+  @JoinColumn({ name: "mentor_id" })
+  mentor!: UserMentors | null;
+
+  // ارتباط با ادمین ارزیاب
+  @ManyToOne(() => Admins, (admin) => admin.projectReviews, {
+    nullable: true,
+    onDelete: "RESTRICT",
+  })
+  @JoinColumn({ name: "admin_id" })
+  admin!: Admins | null;
   // نمره پروژه
   @Column({
     type: "tinyint",

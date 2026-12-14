@@ -18,6 +18,7 @@ import { Project } from "./userProject.entity";
 import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
 import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 import { SupportConversation } from "../../support/entity/support_conversations.entity";
+import { UserMentors } from "../../admin/entity/user.admin.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -128,6 +129,9 @@ export class User {
   )
   study_desk_users!: StudyDeskUser[];
 
+
+  @OneToOne(() => UserMentors, (mentor) => mentor.user)
+mentor!: UserMentors;
   @Column({
     type: "datetime",
     nullable: true,

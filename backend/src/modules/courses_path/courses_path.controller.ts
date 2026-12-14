@@ -23,7 +23,7 @@ export const coursePath_controller:RequestHandler=async (req,res,next)=>{
             }
         
             return next(mapDatabaseError(err));
-    }
+    } 
 }
 
 
@@ -37,6 +37,7 @@ const {pathId}= getCoursePathSchema.parse(req.body)
         }
 
         const result= await getAllCoursPath_service(pathId);
+
         res.status(200).json(result);
     } catch (err) {
         console.log('err', err)

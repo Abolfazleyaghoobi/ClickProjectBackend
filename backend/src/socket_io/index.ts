@@ -14,7 +14,7 @@ export function initializeSocket(httpServer: HttpServer) {
     SocketData
   >(httpServer, {
     cors: {
-      origin: "*",
+      origin:"http://localhost:3000",
       credentials: true
     }
   });

@@ -6,7 +6,10 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   Index,
+  OneToMany,
 } from "typeorm";
+import { StudyDeskProjectReview } from "../../study_desk/entity/StudyDeskProjectReview.entity";
+import { StudyDeskConfernceReview } from "../../study_desk/entity/StudyDeskConfernceReview.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -49,6 +52,20 @@ export class Admins {
   })
   password!: string;
  
+// ارزیابی پروژه‌ها توسط ادمین
+@OneToMany(
+  () => StudyDeskProjectReview,
+  (review) => review.admin,
+)
+projectReviews!: StudyDeskProjectReview[];
+
+// ارزیابی کنفرانس‌ها توسط ادمین
+@OneToMany(
+  () => StudyDeskConfernceReview,
+  (review) => review.admin,
+)
+conferenceReviews!: StudyDeskConfernceReview[];
+
   @Column({
       type:"enum",
     enum: AdminRole,
