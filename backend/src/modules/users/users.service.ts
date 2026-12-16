@@ -150,8 +150,6 @@ export const updateProfile_service = async (
     banner_url?: Express.Multer.File[];
   },
 ) => {
- 
-
   const profile = await profileRepository.findOne({
     where: { user_id: userId },
   });
@@ -480,12 +478,9 @@ export const assignCertificate_service = async (
   return userCertificate;
 };
 
-
 // get all top user level
 
 export const getTopUsers_service = async () => {
-  
-
   const users = await usersRepository.find({
     where: {
       role: AdminRole.USER,
@@ -514,6 +509,8 @@ export const getTopUsers_service = async () => {
     username: user.username,
     displayName: user.profile?.display_name ?? null,
     avatar: user.profile?.avatar_url ?? null,
+    githubUrl: user.profile.github_url ?? null,
+    portfolioUrl: user.profile?.portolio_url ?? null,
     level: user.level,
   }));
 };
