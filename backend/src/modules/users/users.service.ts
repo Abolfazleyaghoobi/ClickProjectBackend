@@ -496,6 +496,8 @@ export const getTopUsers_service = async () => {
       profile: {
         display_name: true,
         avatar_url: true,
+        github_url:true,
+        portolio_url:true
       },
     },
     order: {
@@ -504,6 +506,7 @@ export const getTopUsers_service = async () => {
     take: 10,
   });
 
+  console.log('users', users)
   return users.map((user) => ({
     userId: user.id,
     username: user.username,
