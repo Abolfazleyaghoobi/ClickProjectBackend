@@ -91,34 +91,38 @@ export const getLeaderboard = async (
   const selected = config[type];
 
   const users = await repo
-    .createQueryBuilder("leaderboard")
-    .leftJoinAndSelect("leaderboard.user", "user")
-    .leftJoinAndSelect("user.profile", "profile")
-    .where(`leaderboard.${selected.score} > 0`)
-    .andWhere(`leaderboard.${selected.periodColumn} = :period`, {
-      period: selected.period,
-    })
-    .orderBy(`leaderboard.${selected.score}`, "DESC")
-    .addOrderBy("leaderboard.updated_at", "ASC")
-    .take(7)
-    .select([
-      "leaderboard.id",
-      `leaderboard.${selected.score}`,
-      "leaderboard.updated_at",
-      "user.id",
-      "user.username",
-      "profile.avatar_url",
-      "profile.display_name",
-    ])
-    .getMany();
+  .createQueryBuilder("leaderboard")
+  .leftJoinAndSelect("leaderboard.user", "user")
+  .leftJoinAndSelect("user.profile", "profile")
+  .where(`leaderboard.${selected.score} > 0`)
+  .andWhere(`leaderboard.${selected.periodColumn} = :period`, {
+    period: selected.period,
+  })
+  .orderBy(`leaderboard.${selected.score}`, "DESC")
+  .addOrderBy("leaderboard.updated_at", "ASC")
+  .take(7)
+  .select([
+    "leaderboard.id",
+    `leaderboard.${selected.score}`,
+    "leaderboard.updated_at",
+    "user.id",
+    "user.username",
+    "profile.avatar_url",
+    "profile.display_name",
+    "profile.github_url",
+    "profile.portolio_url",
+  ])
+  .getMany();
 
-  return users.map((item) => ({
-    userId: item.user.id,
-    username: item.user.username,
-    avatar: item.user.profile?.avatar_url ?? null,
-    displayName: item.user.profile?.display_name ?? null,
-    score: item[selected.score],
-  }));
+return users.map((item) => ({
+  userId: item.user.id,
+  username: item.user.username,
+  avatar: item.user.profile?.avatar_url ?? null,
+  displayName: item.user.profile?.display_name ?? null,
+  githubUrl: item.user.profile?.github_url ?? null,
+  portfolioUrl: item.user.profile?.portolio_url ?? null,
+  score: item[selected.score],
+}));
 };
 
 
