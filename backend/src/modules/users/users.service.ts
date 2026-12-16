@@ -4,7 +4,7 @@ import { AppDataSource } from "../../databases/data-source";
 import { AppError } from "../../shared/errors/app.error";
 import { hashPassword, verifyPassword } from "../../shared/utils/hashPassword";
 import { UserProfile } from "./entities/userProfile.entity";
-import { User, AdminRole } from "./entities/users.entity";
+import { User, AdminRole, UserStatus } from "./entities/users.entity";
 import {
   AssignCRTDTO,
   CreateProjectDTO,
@@ -478,4 +478,42 @@ export const assignCertificate_service = async (
   await userCertificateRepository.save(userCertificate);
 
   return userCertificate;
+};
+
+
+// get all top user level
+
+export const getTopUsers_service = async () => {
+  
+
+  const users = await usersRepository.find({
+    where: {
+      role: AdminRole.USER,
+      status: UserStatus.ACTIVE,
+    },
+    relations: {
+      profile: true,
+    },
+    select: {
+      id: true,
+      username: true,
+      level: true,
+      profile: {
+        display_name: true,
+        avatar_url: true,
+      },
+    },
+    order: {
+      level: "DESC",
+    },
+    take: 10,
+  });
+
+  return users.map((user) => ({
+    userId: user.id,
+    username: user.username,
+    displayName: user.profile?.display_name ?? null,
+    avatar: user.profile?.avatar_url ?? null,
+    level: user.level,
+  }));
 };

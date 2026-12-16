@@ -197,6 +197,7 @@ export const reviewProjectController: RequestHandler = async (
     }
     const projectId = String(req.params.projectId);
     const { rating, status, adminMessage } = req.body;
+   
 
     const files = req.files as Express.Multer.File[] | undefined;
 
@@ -285,7 +286,10 @@ export const reviewConferenceController: RequestHandler = async (
   try {
       const {id}= decodeToken(req.cookies.admin_token);
     const conferenceId = String(req.params.conferenceId);
+  
+   
     const { rating, status, adminMessage } = req.body;
+
 
     const parsedRating = Number(rating);
 

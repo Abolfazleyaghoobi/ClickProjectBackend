@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { LoginSchema } from "./admin.validation";
 import { AppError } from "../../shared/errors/app.error";
-import { loginAdmin_service } from "./admin.service";
+import { addMentor_service, loginAdmin_service, showAllUser_service } from "./admin.service";
 import { generateToken } from "../../shared/utils/generateJWT";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
 import { ZodError } from "zod";
@@ -42,3 +42,26 @@ export const loginAdmin_controller: RequestHandler = async (req, res, next) => {
     return next(mapDatabaseError(err));
   }
 };
+
+
+export const showAllUsers_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const result = await showAllUser_service();
+
+    res.status(200).json(result);
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+}
+
+
+export const addMentor_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const {id}=req.body;
+    const result = await addMentor_service(String(id));
+
+    res.status(200).json(result);
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+}

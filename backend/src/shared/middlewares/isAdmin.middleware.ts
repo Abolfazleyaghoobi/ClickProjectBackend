@@ -2,7 +2,10 @@ import { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../../configs/env";
 import { AppError } from "../errors/app.error";
-import { adminRepository } from "../../modules/admin/admin.repository";
+import {
+  adminRepository,
+  mentorRepository,
+} from "../../modules/admin/admin.repository";
 import { AdminRole } from "../../modules/admin/entity/admin.entity";
 
 export const authenticateAdmin: RequestHandler = (req, res, next) => {
@@ -30,6 +33,15 @@ export const isAccessAdmin: RequestHandler = async (req, res, next) => {
       id: decode.id,
     },
   });
+  if (!isAdminMain) {
+    const mentor = await mentorRepository.findOne({
+      where: {
+        id: decode.id,
+      },
+    });
+  
+    return next();
+  }
   if (isAdminMain?.role !== AdminRole.MENTOR_MANAGER) {
     return next(new AppError("you are not admin main ", 403));
   }

@@ -24,6 +24,8 @@ import {
 import { projectRepository } from "../users/users.repository";
 import { AdminRole, Admins } from "../admin/entity/admin.entity";
 import { StudyDeskConfernceReview } from "./entity/StudyDeskConfernceReview.entity";
+import { checkAndCompleteStudyDeskStep } from "../../shared/utils/checkAnd";
+import { UserMentors } from "../admin/entity/user.admin.entity";
 
 export const studyDesk_Service = async (data: createStudyDeskDto) => {
   return await AppDataSource.transaction(async (manager) => {
@@ -90,7 +92,7 @@ export const studyDesk_Service = async (data: createStudyDeskDto) => {
     });
 
     if (existingStudyDeskUser) {
-      throw new AppError("step User already exists", 409);
+      throw new AppError("step User already completed", 409);
     }
 
     // Deduct step balance from user
@@ -263,57 +265,71 @@ export const reviewProjectService = async (data: ReviewProjectData) => {
       StudyDeskProjectAttachment,
     );
     const adminRep = manager.getRepository(Admins);
-    const userRep = manager.getRepository(User);
-    const project_r_repository = manager.getRepository(StudyDeskProjectReview);
-    const dataAdmin = {
-      name: "",
-    };
+    const mentorRep = manager.getRepository(UserMentors);
+    const projectReviewRepo = manager.getRepository(StudyDeskProjectReview);
+
+    // تشخیص ادمین
     const admin = await adminRep.findOne({
-      where: {
-        id: data.id,
-      },
+      where: { id: data.id },
     });
 
+    // تشخیص منتور
+    let mentor: UserMentors | null = null;
+
     if (!admin) {
-      const userAdmin = await userRep.findOne({
-        where: {
-          id: data.id,
-          role: In([
-            AdminRole.FIRST_CLASS_MENTOR,
-            AdminRole.MENTOR_MANAGER,
-            AdminRole.SECOND_CLASS_MENTOR,
-            AdminRole.SENIOR_MENTOR,
-            AdminRole.THIRD_CLASS_MENTOR,
-            AdminRole.TRAINEE_MENTOR,
-          ]),
-        },
+      mentor = await mentorRep.findOne({
+        where: { id: data.id  },
       });
-      dataAdmin.name != userAdmin?.username;
     }
 
+    if (!admin && !mentor) {
+      throw new AppError("Reviewer not found", 404);
+    }
+
+    // پیدا کردن پروژه
     const project = await projectRepository.findOne({
-      where: {
-        id: data.projectId,
-      },
+      where: { id: data.projectId },
+      relations: { studyDeskUser: true },
     });
 
     if (!project) {
       throw new AppError("Project not found", 404);
     }
 
-    // ثبت ارزیابی ادمین
-    const result = await project_r_repository.create({
-      project,
+    // پیدا کردن Review قبلی همین ارزیاب
+    let review = await projectReviewRepo.findOne({
+      where: admin
+        ? {
+            project: { id: project.id },
+            admin: { id: admin.id },
+          }
+        : {
+            project: { id: project.id },
+            mentor: { id: mentor!.id },
+          },
+    });
+
+    // اگر Review وجود نداشت، ایجاد شود
+    if (!review) {
+      review = projectReviewRepo.create({
+        project,
+      });
+    }
+
+    // ذخیره اطلاعات ارزیابی
+    Object.assign(review, {
+      admin: admin ?? null,
+      mentor: mentor ?? null,
       rating: data.rating,
-      nameAdmin: dataAdmin.name || admin?.phone,
+      nameAdmin: admin?.username ?? mentor?.username ?? "",
       status: data.status,
       adminMessage: data.adminMessage,
     });
 
-    await project_r_repository.save(result);
+    await projectReviewRepo.save(review);
 
-    // ثبت تصاویر ضمیمه
-    if (data.files && data.files.length > 0) {
+    // ذخیره فایل‌های ضمیمه
+    if (data.files?.length) {
       const attachments = data.files.map((file) =>
         attachmentRepository.create({
           project,
@@ -324,12 +340,14 @@ export const reviewProjectService = async (data: ReviewProjectData) => {
       await attachmentRepository.save(attachments);
     }
 
+    // بررسی تکمیل مرحله آموزشی
+    await checkAndCompleteStudyDeskStep(project.studyDeskUser.id, manager);
+
     return await projectRepository.findOne({
-      where: {
-        id: data.projectId,
-      },
+      where: { id: data.projectId },
       relations: {
         attachments: true,
+        reviews: true,
       },
     });
   });
@@ -368,67 +386,77 @@ export const getAllConferencesService = async () => {
 
 export const reviewConferenceService = async (data: ReviewConferenceData) => {
   return await AppDataSource.transaction(async (manager) => {
-    const conferenceRepository = manager.getRepository(StudyDeskConference);
+    const conferenceRepo = manager.getRepository(StudyDeskConference);
+    const adminRepo = manager.getRepository(Admins);
+    const mentorRepo = manager.getRepository(UserMentors);
+    const userRepo = manager.getRepository(User);
+    const reviewRepo = manager.getRepository(StudyDeskConfernceReview);
 
-    const adminRep = manager.getRepository(Admins);
-    const userRep = manager.getRepository(User);
-    const conference_r_repository = manager.getRepository(
-      StudyDeskConfernceReview,
-    );
-    const dataAdmin = {
-      name: "",
-    };
-    const admin = await adminRep.findOne({
-      where: {
-        id: data.id,
-      },
+    // پیدا کردن ارزیاب
+    const admin = await adminRepo.findOne({
+      where: { id: data.id },
     });
+
+    let mentor: UserMentors | null = null;
 
     if (!admin) {
-      const userAdmin = await userRep.findOne({
-        where: {
-          id: data.id,
-          role: In([
-            AdminRole.FIRST_CLASS_MENTOR,
-            AdminRole.MENTOR_MANAGER,
-            AdminRole.SECOND_CLASS_MENTOR,
-            AdminRole.SENIOR_MENTOR,
-            AdminRole.THIRD_CLASS_MENTOR,
-            AdminRole.TRAINEE_MENTOR,
-          ]),
-        },
+      mentor = await mentorRepo.findOne({
+        where: { id:data.id},
       });
-      dataAdmin.name != userAdmin?.username;
     }
 
-    const confernce = await conferenceRepository.findOne({
-      where: {
-        id: data.ConferenceId,
-      },
+    if (!admin && !mentor) {
+      throw new AppError("Reviewer not found", 404);
+    }
+
+    // پیدا کردن کنفرانس
+    const conference = await conferenceRepo.findOne({
+      where: { id: data.ConferenceId },
+      relations: { studyDeskUser: true },
     });
 
-    if (!confernce) {
-      throw new AppError("confernce not found", 404);
+    if (!conference) {
+      throw new AppError("Conference not found", 404);
     }
 
-    // ثبت ارزیابی ادمین
-    const result = await conference_r_repository.create({
-      Conference: confernce,
+    // پیدا کردن Review قبلی همین ارزیاب
+    let review = await reviewRepo.findOne({
+      where: admin
+        ? {
+            Conference: { id: conference.id },
+            admin: { id: admin.id },
+          }
+        : {
+            Conference: { id: conference.id },
+            mentor: { id: mentor!.id },
+          },
+    });
+
+    // اگر Review وجود نداشت، بساز
+    if (!review) {
+      review = reviewRepo.create({
+        Conference: conference,
+      });
+    }
+
+    // ثبت اطلاعات ارزیابی
+    Object.assign(review, {
+      admin: admin ?? null,
+      mentor: mentor ?? null,
       rating: data.rating,
-      nameAdmin: dataAdmin.name || admin?.phone,
+      nameAdmin: admin?.username ?? mentor?.username ?? "",
       status: data.status,
       adminMessage: data.adminMessage,
     });
 
-    await conference_r_repository.save(result);
+    await reviewRepo.save(review);
 
-    return await conferenceRepository.findOne({
-      where: {
-        id: data.ConferenceId,
-      },
-      relations: {
-        reviews: true,
-      },
+    // بررسی تکمیل مرحله آموزشی
+    await checkAndCompleteStudyDeskStep(conference.studyDeskUser.id, manager);
+
+    return await conferenceRepo.findOne({
+      where: { id: conference.id },
+      relations: { reviews: true },
     });
   });
 };

@@ -1,4 +1,3 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -19,6 +18,7 @@ import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
 import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 import { SupportConversation } from "../../support/entity/support_conversations.entity";
 import { UserMentors } from "../../admin/entity/user.admin.entity";
+
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -80,14 +80,8 @@ export class User {
   })
   status!: UserStatus;
 
-  @Column({ type: "int", unsigned: true, default: 1 })
-  level!: number;
-
   @Column({ type: "int", unsigned: true, default: 0 })
-  xp!: number;
-
-  @Column({ type: "int", unsigned: true, default: 1000 })
-  xp_to_next_level!: number;
+  level!: number;
 
   @Column({ type: "boolean", unsigned: true, default: false })
   changeNumber!: boolean;
@@ -99,10 +93,7 @@ export class User {
   profile!: UserProfile;
 
   // رابطه یک به یک با کانورسیشن پشتیبانی
-  @OneToOne(
-    () => SupportConversation,
-    (conversation) => conversation.user,
-  )
+  @OneToOne(() => SupportConversation, (conversation) => conversation.user)
   message!: SupportConversation;
 
   @OneToOne(() => UserToken, (token) => token.user)
@@ -111,27 +102,18 @@ export class User {
   @OneToMany(() => Project, (project) => project.user)
   projects!: Project[];
 
-  @OneToMany(
-    () => UserCertificate,
-    (userCertificate) => userCertificate.user,
-  )
+  @OneToMany(() => UserCertificate, (userCertificate) => userCertificate.user)
   certificates!: UserCertificate[];
 
-  @OneToMany(
-    () => PhoneVerificationCode,
-    (otp) => otp.user,
-  )
+  @OneToMany(() => PhoneVerificationCode, (otp) => otp.user)
   phone_verification_codes!: PhoneVerificationCode[];
 
-  @OneToMany(
-    () => StudyDeskUser,
-    (studyDeskUser) => studyDeskUser.user,
-  )
+  @OneToMany(() => StudyDeskUser, (studyDeskUser) => studyDeskUser.user)
   study_desk_users!: StudyDeskUser[];
 
-
   @OneToOne(() => UserMentors, (mentor) => mentor.user)
-mentor!: UserMentors;
+  mentor!: UserMentors;
+
   @Column({
     type: "datetime",
     nullable: true,

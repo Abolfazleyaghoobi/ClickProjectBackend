@@ -48,8 +48,6 @@ export const GetAllUsers_Repository = async (data: GetInfoUserDTO) => {
       phone: true,
       status: true,
       level: true,
-      xp: true,
-      xp_to_next_level: true,
       step_balance: true,
       role: true,
       profile: {

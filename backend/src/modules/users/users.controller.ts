@@ -17,6 +17,7 @@ import {
  
   deleteProject_service,
   getInfo_servece,
+  getTopUsers_service,
   login_service,
   sendCodeForChange_service,
   showCodesForAdmin_service,
@@ -421,3 +422,18 @@ export const assignCertificate_controller: RequestHandler = async (req,res,next)
   }
 }
 
+
+// get all top user
+
+export const getTopUser_controller: RequestHandler = async (req,res,next)=>{
+  try {
+    const result = await getTopUsers_service();
+    return res.status(200).json({
+      success: true,
+      message: "Top user",
+      data: result,
+    });
+  } catch (err: any) {
+    return next(mapDatabaseError(err));
+  }
+}

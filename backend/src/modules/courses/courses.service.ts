@@ -686,10 +686,20 @@ export const getCourseById_service = async (
   }
 
   // ساخت خروجی نهایی Stepها
- const updatedSteps = course.steps.map((step) => {
+const updatedSteps = course.steps.map((step) => {
   const studyDesk = studyDeskMap.get(step.id);
 
-  // اگر Step خریداری نشده
+  // اگر Step تکمیل شده باشد، فقط اطلاعات پایه نمایش داده شود
+  if (studyDesk?.step_status === StepStatus.COMPLETED) {
+    return {
+      id: step.id,
+      step_title: step.step_title,
+      is_purchased: true,
+      step_status: StepStatus.COMPLETED,
+    };
+  }
+
+  // اگر خریداری نشده باشد
   if (!studyDesk) {
     return {
       id: step.id,
@@ -699,7 +709,7 @@ export const getCourseById_service = async (
     };
   }
 
-  // اگر Step خریداری شده
+  // سایر Stepها
   return {
     ...step,
     is_purchased: true,

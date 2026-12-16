@@ -1,5 +1,5 @@
 import { Router } from "express";
-import {  assignCertificate_controller, createProject_controller, deleteProject_controller, getInfoUser_controller, getInfoUserByUsername_controller, login_controller, logout_controller, register_controller, sendCodeForChange_controller, showCodeForChange_controller, updateAccount_controller, updateProfile_controller, updateProject_controller, verifyCodeForChange_controller } from "./users.controller";
+import {  assignCertificate_controller, createProject_controller, deleteProject_controller, getInfoUser_controller, getInfoUserByUsername_controller, getTopUser_controller, login_controller, logout_controller, register_controller, sendCodeForChange_controller, showCodeForChange_controller, updateAccount_controller, updateProfile_controller, updateProject_controller, verifyCodeForChange_controller } from "./users.controller";
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { imageUpload } from "../media/media.upload";
 import { validateImageContent } from "../media/media.validation";
@@ -68,6 +68,9 @@ globalRouter.get("/getcourse_user_i/:id",getCourseById_controller);
 // get all course for user 
 globalRouter.get('/getcourse_user',getAllCourse_controller)
 
+
+// get all top user
+globalRouter.get('/top_user',getTopUser_controller)
 
 
 
