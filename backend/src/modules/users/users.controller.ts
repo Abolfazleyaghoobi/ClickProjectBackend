@@ -424,16 +424,19 @@ export const assignCertificate_controller: RequestHandler = async (req,res,next)
 
 
 // get all top user
-
-export const getTopUser_controller: RequestHandler = async (req,res,next)=>{
+export const getTopUser_controller: RequestHandler = async (req, res, next) => {
   try {
-    const result = await getTopUsers_service();
+    const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 9;
+
+    const result = await getTopUsers_service(page, limit);
+
     return res.status(200).json({
       success: true,
-      message: "Top user",
-      data: result,
+      message: "Top users retrieved successfully",
+      ...result,
     });
   } catch (err: any) {
     return next(mapDatabaseError(err));
   }
-}
+};

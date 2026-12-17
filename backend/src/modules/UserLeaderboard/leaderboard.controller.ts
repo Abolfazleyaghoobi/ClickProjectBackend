@@ -11,9 +11,9 @@ export const leaderboardController = async (
   next: NextFunction,
 ) => {
   try {
-    const { type } = req.query;
+    const { type, page } = req.query;
     
-
+    // اعتبارسنجی type
     if (
       typeof type !== "string" ||
       !Object.values(LeaderboardType).includes(type as LeaderboardType)
@@ -21,9 +21,21 @@ export const leaderboardController = async (
       throw new AppError("Invalid leaderboard type", 400);
     }
 
+    // پردازش و اعتبارسنجی صفحه (page)
+    let pageNumber = 1;
+    if (page !== undefined) {
+      const parsedPage = parseInt(page as string, 10);
+      if (isNaN(parsedPage) || parsedPage < 1) {
+        throw new AppError("Invalid page number", 400);
+      }
+      pageNumber = parsedPage;
+    }
+
+    // فراخوانی تابع با پاس دادن شماره صفحه
     const data = await getLeaderboard(
       type as LeaderboardType,
       AppDataSource.manager,
+      pageNumber,
     );
 
     return res.status(200).json({

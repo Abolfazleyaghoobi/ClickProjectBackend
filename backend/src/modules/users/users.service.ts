@@ -480,8 +480,14 @@ export const assignCertificate_service = async (
 
 // get all top user level
 
-export const getTopUsers_service = async () => {
-  const users = await usersRepository.find({
+// get all top user level
+export const getTopUsers_service = async (page: number = 1, limit: number = 9) => {
+  // اگر بخواهید حداکثر ۲۰ نفر اول در کل در نظر گرفته شود یا صفحه‌بندی آزاد باشد:
+  // جهت محدود کردن کل به ۲۰ نفر اول در صورت عدم ارسال صفحه بندی سفارشی:
+  const maxLimit = Math.min(limit, 20);
+  const skip = (page - 1) * maxLimit;
+
+  const [users, total] = await usersRepository.findAndCount({
     where: {
       role: AdminRole.USER,
       status: UserStatus.ACTIVE,
@@ -496,24 +502,35 @@ export const getTopUsers_service = async () => {
       profile: {
         display_name: true,
         avatar_url: true,
-        github_url:true,
-        portolio_url:true
+        github_url: true,
+        portolio_url: true,
       },
     },
     order: {
       level: "DESC",
     },
-    take: 10,
+    skip: skip,
+    take: maxLimit,
   });
 
-  console.log('users', users)
-  return users.map((user) => ({
+  const formattedUsers = users.map((user) => ({
     userId: user.id,
     username: user.username,
     displayName: user.profile?.display_name ?? null,
     avatar: user.profile?.avatar_url ?? null,
-    githubUrl: user.profile.github_url ?? null,
+    githubUrl: user.profile?.github_url ?? null,
     portfolioUrl: user.profile?.portolio_url ?? null,
     level: user.level,
   }));
+
+  return {
+    data: formattedUsers,
+    pagination: {
+      total,
+      page,
+      limit: maxLimit,
+      totalPages: Math.ceil(total / maxLimit),
+    },
+  };
 };
+

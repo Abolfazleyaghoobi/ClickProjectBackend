@@ -58,9 +58,10 @@ export const updateLeaderboardScore = async (
 export const getLeaderboard = async (
   type: LeaderboardType,
   manager: EntityManager,
+  page: number = 1, // شماره صفحه (پیش‌فرض ۱)
+  limit?: number,   // تعداد در هر صفحه (اختیاری)
 ) => {
   const repo = manager.getRepository(UserLeaderboard);
-
   const periods = getLeaderboardPeriods();
 
   const config: Record<
@@ -90,40 +91,52 @@ export const getLeaderboard = async (
 
   const selected = config[type];
 
-  const users = await repo
-  .createQueryBuilder("leaderboard")
-  .leftJoinAndSelect("leaderboard.user", "user")
-  .leftJoinAndSelect("user.profile", "profile")
-  .where(`leaderboard.${selected.score} > 0`)
-  .andWhere(`leaderboard.${selected.periodColumn} = :period`, {
-    period: selected.period,
-  })
-  .orderBy(`leaderboard.${selected.score}`, "DESC")
-  .addOrderBy("leaderboard.updated_at", "ASC")
-  .take(7)
-  .select([
-    "leaderboard.id",
-    `leaderboard.${selected.score}`,
-    "leaderboard.updated_at",
-    "user.id",
-    "user.username",
-    "profile.avatar_url",
-    "profile.display_name",
-    "profile.github_url",
-    "profile.portolio_url",
-  ])
-  .getMany();
+  // تعیین تعداد آیتم‌ها و مقدار Skip بر اساس صفحه اول یا صفحات بعدی
+  const itemsPerPage = limit ?? (page === 1 ? 20 : 9);
+  
+  let skip = 0;
+  if (page > 1) {
+    // صفحه اول ۲۰ تا گرفته شده، پس برای صفحه ۲ به بعد باید ۲۰ تا از ابتدا رد بشه
+    // و بعد از اون هر صفحه ۹ تا ۹ تا جلو بره
+    skip = 20 + (page - 2) * 9;
+  }
 
-return users.map((item) => ({
-  userId: item.user.id,
-  username: item.user.username,
-  avatar: item.user.profile?.avatar_url ?? null,
-  displayName: item.user.profile?.display_name ?? null,
-  githubUrl: item.user.profile?.github_url ?? null,
-  portfolioUrl: item.user.profile?.portolio_url ?? null,
-  score: item[selected.score],
-}));
+  const users = await repo
+    .createQueryBuilder("leaderboard")
+    .leftJoinAndSelect("leaderboard.user", "user")
+    .leftJoinAndSelect("user.profile", "profile")
+    .where(`leaderboard.${selected.score} > 0`)
+    .andWhere(`leaderboard.${selected.periodColumn} = :period`, {
+      period: selected.period,
+    })
+    .orderBy(`leaderboard.${selected.score}`, "DESC")
+    .addOrderBy("leaderboard.updated_at", "ASC")
+    .skip(skip)   // رد کردن تعداد مشخص‌شده
+    .take(itemsPerPage) // تعداد رکوردها در این درخواست
+    .select([
+      "leaderboard.id",
+      `leaderboard.${selected.score}`,
+      "leaderboard.updated_at",
+      "user.id",
+      "user.username",
+      "profile.avatar_url",
+      "profile.display_name",
+      "profile.github_url",
+      "profile.portolio_url",
+    ])
+    .getMany();
+
+  return users.map((item) => ({
+    userId: item.user.id,
+    username: item.user.username,
+    avatar: item.user.profile?.avatar_url ?? null,
+    displayName: item.user.profile?.display_name ?? null,
+    githubUrl: item.user.profile?.github_url ?? null,
+    portfolioUrl: item.user.profile?.portolio_url ?? null,
+    score: item[selected.score],
+  }));
 };
+
 
 
 
