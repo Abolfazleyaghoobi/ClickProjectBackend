@@ -28,7 +28,7 @@ export const uploadIMG_notifications_controller: RequestHandler = async (
 };
 
 export const create_notifications_controller: RequestHandler = async (req,res,next)=>{
-  console.log('req.body', req.body)
+
   try {
     const decode= decodeToken(req.cookies.admin_token)
     const data= createNotificationSchema.parse(req.body)

@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { globalRouter, usersAuthRouter, usersProfileRouter } from "../modules/users/users.routes";
+import {
+  globalRouter,
+  usersAuthRouter,
+  usersProfileRouter,
+} from "../modules/users/users.routes";
 import { mediaRouter } from "../modules/media/media.route";
 import { achievementRouter } from "../modules/achievement/achievement.route";
 import { certificateTypeRouter } from "../modules/certificateType/certificateType.route";
@@ -11,54 +15,54 @@ import { studyDeskRouter } from "../modules/study_desk/study_desk.route";
 import { notificationsRouter } from "../modules/notification/notifications.route";
 import { supportRouter } from "../modules/support/support.route";
 import leaderboardRouter from "../modules/UserLeaderboard/leaderboard.routes";
+import { cardRoute } from "../modules/card/card.route";
 
-
-export const  apiRoute=Router();
+export const apiRoute = Router();
 
 // auth
-apiRoute.use("/auth",usersAuthRouter)
+apiRoute.use("/auth", usersAuthRouter);
 
 // profile
-apiRoute.use("/profile",usersProfileRouter)
+apiRoute.use("/profile", usersProfileRouter);
 
 // uploade media
-apiRoute.use("/upload",mediaRouter)
-
+apiRoute.use("/upload", mediaRouter);
 
 // achievement
-apiRoute.use("/achievement",achievementRouter)
-
+apiRoute.use("/achievement", achievementRouter);
 
 // certificate type
-apiRoute.use("/crttype",certificateTypeRouter)
+apiRoute.use("/crttype", certificateTypeRouter);
 
-// rout admin 
-apiRoute.use("/admin",adminRouter)
+// rout admin
+apiRoute.use("/admin", adminRouter);
 
 // route path
-apiRoute.use("/path",pathRouter)
+apiRoute.use("/path", pathRouter);
 
 // global route
-apiRoute.use("/global",globalRouter)
+apiRoute.use("/global", globalRouter);
 
 // route courses
-apiRoute.use("/course",coursesRouter)
+apiRoute.use("/course", coursesRouter);
 
 // route course_path
 
-apiRoute.use("/course_path",coursesPathRouter)
+apiRoute.use("/course_path", coursesPathRouter);
 
 // study desk route
-apiRoute.use("/study_desk",studyDeskRouter)
+apiRoute.use("/study_desk", studyDeskRouter);
 
-// notification 
-apiRoute.use("/notification",notificationsRouter)
+// notification
+apiRoute.use("/notification", notificationsRouter);
 
 // route  support
-apiRoute.use("/support",supportRouter)
+apiRoute.use("/support", supportRouter);
 
 // leaderboardRouter
 
-apiRoute.use("/leaderboard",leaderboardRouter)
+apiRoute.use("/leaderboard", leaderboardRouter);
 
+// card route
 
+apiRoute.use("/card", cardRoute);

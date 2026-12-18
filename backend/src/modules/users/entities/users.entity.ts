@@ -18,7 +18,7 @@ import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
 import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 import { SupportConversation } from "../../support/entity/support_conversations.entity";
 import { UserMentors } from "../../admin/entity/user.admin.entity";
-
+import { Transaction } from "../../pyment/entity/payment.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -89,6 +89,12 @@ export class User {
   @Column({ type: "int", unsigned: true, default: 0 })
   step_balance!: number;
 
+  @Column({ type: "int", unsigned: true, default: 0 })
+  step_balance_green!: number;
+
+  @Column({ type: "int", unsigned: true, default: 0 })
+  step_balance_purple!: number;
+
   @OneToOne(() => UserProfile, (profile) => profile.user)
   profile!: UserProfile;
 
@@ -113,7 +119,8 @@ export class User {
 
   @OneToOne(() => UserMentors, (mentor) => mentor.user)
   mentor!: UserMentors;
-
+  @OneToMany(() => Transaction, (transaction) => transaction.user)
+  transactions!: Transaction[];
   @Column({
     type: "datetime",
     nullable: true,
