@@ -16,6 +16,7 @@ import { notificationsRouter } from "../modules/notification/notifications.route
 import { supportRouter } from "../modules/support/support.route";
 import leaderboardRouter from "../modules/UserLeaderboard/leaderboard.routes";
 import { cardRoute } from "../modules/card/card.route";
+import { transactionRouter } from "../modules/transaction/payment.route";
 
 export const apiRoute = Router();
 
@@ -66,3 +67,8 @@ apiRoute.use("/leaderboard", leaderboardRouter);
 // card route
 
 apiRoute.use("/card", cardRoute);
+
+
+// transaction route
+
+apiRoute.use("/transaction",transactionRouter)

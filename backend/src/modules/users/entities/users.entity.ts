@@ -18,7 +18,7 @@ import { PhoneVerificationCode } from "./PhoneVerificationCode.entity";
 import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 import { SupportConversation } from "../../support/entity/support_conversations.entity";
 import { UserMentors } from "../../admin/entity/user.admin.entity";
-import { Transaction } from "../../pyment/entity/payment.entity";
+import { Transaction } from "../../transaction/entity/payment.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",

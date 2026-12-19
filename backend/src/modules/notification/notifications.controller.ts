@@ -146,6 +146,7 @@ export const update_notification_controller:RequestHandler= async (req,res,next)
 export const get_all_notification_user_controller: RequestHandler = async (req,res,next)=>{
   try {
     const {user_id} = req.body
+    console.log('user_id', user_id)
     
     if(typeof user_id !== 'string'){
       return next(new AppError("Invalid id",400))
@@ -166,10 +167,12 @@ export const get_all_notification_user_controller: RequestHandler = async (req,r
 export const get_notification_by_id_user_controller: RequestHandler = async (req,res,next)=>{
   try {
     const {user_id,id} = req.body
+  
     if(typeof id !== 'string' && typeof user_id !== 'string'){
       return next(new AppError("Invalid id",400))
     }
     const result = await get_notification_by_id_user_service(user_id, id)
+    console.log('result', result)
 
     res.status(201).json({
       message:"notification  successfully",

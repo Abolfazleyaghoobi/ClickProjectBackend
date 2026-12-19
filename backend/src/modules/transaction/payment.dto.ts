@@ -1,15 +1,15 @@
 export enum TransactionType {
-  GREEN = "greeb",
+  GREEN = "green",
   PURPLE = "purple",
 }
-
-export enum TransactionStatus {
+ 
+export enum TransactionStatus { 
   PENDING = "pending",
   APPROVED = "approved",
   REJECTED = "rejected",
 }
 
-
+ 
 export interface createTransactionDto {
   user_id:string;
   type: TransactionType;

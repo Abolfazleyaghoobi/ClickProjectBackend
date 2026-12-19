@@ -5,7 +5,11 @@ import { Admins } from "../admin/entity/admin.entity";
 import { usersRepository } from "../users/users.repository";
 import { NotificationRecipient } from "./entity/notification_recipients.entity";
 import { Notification } from "./entity/notifications.entity";
-import { AudienceType, CreateNotification, updateNotification } from "./notifications.dto";
+import {
+  AudienceType,
+  CreateNotification,
+  updateNotification,
+} from "./notifications.dto";
 import {
   notifications_repository,
   s_user_notifications_repository,
@@ -89,7 +93,7 @@ export const get_all_notifications_service = async () => {
     title: notification.title,
     audience_type: notification.audience_type,
     users: notification.recipients.map(
-      (recipient) => recipient.user.profile.display_name,
+      (recipient) => recipient.user.profile?.display_name,
     ),
   }));
   return custom_response;
@@ -148,20 +152,23 @@ export const get_all_notifications_user_service = async (id: string) => {
     .orderBy("notification.created_at", "DESC")
     .getMany();
 
-    const is_read_user_global_notif=await User_notifications_repository.find({
-      where: {
-        user_id: isUser.id,
-        notification_id: In(notifications.map((notification) => notification.id)),
-      },
-    })
-
+  const is_read_user_global_notif = await User_notifications_repository.find({
+    where: {
+      user_id: isUser.id,
+      notification_id: In(notifications.map((notification) => notification.id)),
+    },
+  });
 
   const custom_response = {
     notifications: notifications.map((notification) => ({
       id: notification.id,
       type: notification.title,
       audience_type: notification.audience_type,
-      is_read: is_read_user_global_notif.find((notif) => notif.notification_id === notification.id) ? true : false,
+      is_read: is_read_user_global_notif.find(
+        (notif) => notif.notification_id === notification.id,
+      )
+        ? true
+        : false,
     })),
     user: custom_response_user || null,
   };
@@ -215,15 +222,17 @@ export const get_notification_by_id_user_service = async (
   });
 };
 
-
-export const update_notification_service = async(id:number,data:updateNotification)=>{
+export const update_notification_service = async (
+  id: number,
+  data: updateNotification,
+) => {
   const notif = await notifications_repository.findOneBy({ id: id });
-  
-    if (!notif) {
-      throw new AppError("Project not found", 404);
-    }
-  
-    Object.assign(notif, data);
-  
-    return await notifications_repository.save(notif);
-}
+
+  if (!notif) {
+    throw new AppError("Project not found", 404);
+  }
+
+  Object.assign(notif, data);
+
+  return await notifications_repository.save(notif);
+};

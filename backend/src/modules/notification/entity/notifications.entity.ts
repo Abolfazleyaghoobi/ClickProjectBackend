@@ -50,8 +50,9 @@ export class Notification {
 @Column({
   type: 'bigint',
   unsigned: true,
+  nullable: true,
 })
-created_by!: string;
+created_by!: string|null;
 
   @ManyToOne(() => Admins, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'created_by' })
