@@ -56,6 +56,7 @@ export const createCourse_controller: RequestHandler = async (
       message: result,
     });
   } catch (err: any) {
+    console.log('err', err)
     if (err instanceof ZodError) {
       const zodERR = err.issues.map((issue: any) => ({
         field: issue.path.join("."),
@@ -93,7 +94,7 @@ export const updateCourse_controller: RequestHandler = async (
       parsedSteps = req.body.steps ? JSON.parse(req.body.steps) : undefined;
     } catch {
       throw new AppError("ساختار اطلاعات Steps معتبر نیست", 400);
-    }
+    } 
 
     const body = {
       ...req.body,
@@ -115,6 +116,7 @@ export const updateCourse_controller: RequestHandler = async (
       message: result,
     });
   } catch (err: any) {
+    console.log('err', err)
     if (err instanceof ZodError) {
       const zodERR = err.issues.map((issue: any) => ({
         field: issue.path.join("."),

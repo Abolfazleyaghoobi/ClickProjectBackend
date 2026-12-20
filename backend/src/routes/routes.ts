@@ -34,12 +34,12 @@ apiRoute.use("/achievement", achievementRouter);
 
 // certificate type
 apiRoute.use("/crttype", certificateTypeRouter);
-
+ 
 // rout admin
 apiRoute.use("/admin", adminRouter);
 
 // route path
-apiRoute.use("/path", pathRouter);
+apiRoute.use("/path", pathRouter); 
 
 // global route
 apiRoute.use("/global", globalRouter);

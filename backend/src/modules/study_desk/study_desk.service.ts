@@ -2,7 +2,7 @@ import { In, Not } from "typeorm";
 import { AppDataSource } from "../../databases/data-source";
 import { AppError } from "../../shared/errors/app.error";
 import { Course } from "../courses/entity/courses.entity";
-import { steps } from "../courses/entity/step.entity";
+import { isFree, steps } from "../courses/entity/step.entity";
 import { User } from "../users/entities/users.entity";
 import { StepStatus, StudyDeskUser } from "./entity/study_desk_user.entity";
 
@@ -29,7 +29,8 @@ import { UserMentors } from "../admin/entity/user.admin.entity";
 
 export const studyDesk_Service = async (
   data: createStudyDeskDto,
-  type: string,
+  type?: string,
+  isFree?: string,
 ) => {
   return await AppDataSource.transaction(async (manager) => {
     const userRepo = manager.getRepository(User);
@@ -47,9 +48,7 @@ export const studyDesk_Service = async (
     if (!user) {
       throw new AppError("User not found", 404);
     }
-    if (user.step_balance <= 0) {
-      throw new AppError("You don't have enough steps", 409);
-    }
+   
     // Find course
     const course = await courseRepo.findOne({
       where: {
@@ -98,37 +97,63 @@ export const studyDesk_Service = async (
       throw new AppError("step User already completed", 409);
     }
 
-   // Find selected step
-const selectedStep = course.steps.find(
-  (step) => step.id === data.step_id,
-);
+    // Find selected step
+    const selectedStep = course.steps.find((step) => step.id === data.step_id);
 
-if (!selectedStep) {
-  throw new AppError("Step not found in this course", 404);
-}
+    if (!selectedStep) {
+      throw new AppError("Step not found in this course", 404);
+    }
 
-// Create StudyDeskUser
-const studyDesk = studyDeskUserRepo.create({
-  user,
-  course: [course],
-  steps: selectedStep,
-  projectRequired: Boolean(selectedStep.project_description),
-  conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
+    // Create StudyDeskUser
+    if (isFree == "yes") {
+      const studyDesk = studyDeskUserRepo.create({
+        user,
+        course: [course],
+        steps: selectedStep,
+        projectRequired: Boolean(selectedStep.project_description),
+        conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
 
-  step_blance_green: type === "green" ? 1 : 0,
-  step_blance_purple: type === "purple" ? 1 : 0,
-});
+        step_blance_green: 0,
+        step_blance_purple: 0,
+      });
+    return await studyDeskUserRepo.save(studyDesk);
 
-// Deduct step balance from user
-if (type === "green") {
-  user.step_balance_green -= 1;
-  await userRepo.save(user);
-} else if (type === "purple") {
-  user.step_balance_purple -= 1;
-  await userRepo.save(user);
-}
+    }
 
-return await studyDeskUserRepo.save(studyDesk);
+    // Deduct step balance from user
+    if (isFree !== "yes") {
+      const studyDesk = studyDeskUserRepo.create({
+        user,
+        course: [course],
+        steps: selectedStep,
+        projectRequired: Boolean(selectedStep.project_description),
+        conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
+
+        step_blance_green: type === "green" ? 1 : 0,
+        step_blance_purple: type === "purple" ? 1 : 0,
+      });
+
+      if (type === "green") {
+        if(user.step_balance_green){
+            user.step_balance_green -= 1;
+        await userRepo.save(user);
+        }else{
+          throw new AppError("You don't have enough step balance", 400);
+        }
+      } else if (type === "purple") {
+        if( user.step_balance_purple){
+          user.step_balance_purple -= 1;
+        await userRepo.save(user);
+        }else{
+          throw new AppError("You don't have enough step balance", 400);
+
+        }
+      }
+    return await studyDeskUserRepo.save(studyDesk);
+
+    }
+
+
   });
 };
 

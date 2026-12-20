@@ -7,7 +7,7 @@ import { unlink } from "node:fs/promises";
 
 import { AppDataSource } from "../../databases/data-source";
 
-import { steps } from "./entity/step.entity";
+import { isFree, steps } from "./entity/step.entity";
 
 import { Image } from "./entity/Interface/image.entity";
 import { Link } from "./entity/Interface/link.entity";
@@ -57,6 +57,7 @@ export const createCourse_servise = async (
           project_description: stepData.project_description,
           rules_description: stepData.rules_description,
           is_published: stepData.is_published,
+          is_free: stepData.is_free,
           course: course,
         });
 
@@ -133,7 +134,6 @@ export const updateCourse_service = async (
 ) => {
   let oldCoverImage: string | null = null;
 
-
   try {
     const result = await AppDataSource.manager.transaction(async (manager) => {
       // Repositories
@@ -201,7 +201,9 @@ export const updateCourse_service = async (
             if (stepData.step_title !== undefined) {
               targetStep.step_title = stepData.step_title;
             }
-
+            if (stepData.is_free !== undefined) {
+              targetStep.is_free = stepData.is_free;
+            }
             if (stepData.step_description !== undefined) {
               targetStep.step_description = stepData.step_description;
             }
@@ -622,10 +624,7 @@ export const getAllCourse_service = async () => {
   return paths;
 };
 
-export const getCourseById_service = async (
-  id: number,
-  userID?: string,
-) => {
+export const getCourseById_service = async (id: number, userID?: string) => {
   const course = await coursesRepository.findOne({
     where: { id },
     relations: {
@@ -686,36 +685,58 @@ export const getCourseById_service = async (
   }
 
   // ساخت خروجی نهایی Stepها
-const updatedSteps = course.steps.map((step) => {
-  const studyDesk = studyDeskMap.get(step.id);
+  // ساخت خروجی نهایی Stepها
+  const updatedSteps = course.steps.map((step) => {
+    const studyDesk = studyDeskMap.get(step.id);
 
-  // اگر Step تکمیل شده باشد، فقط اطلاعات پایه نمایش داده شود
-  if (studyDesk?.step_status === StepStatus.COMPLETED) {
+    // اگر Step رایگان باشد و خریداری نشده باشد
+    if (step.is_free === isFree.yes && !studyDesk) {
+      return {
+        ...step,
+        is_purchased: false,
+        step_status: StepStatus.LOCKED,
+      };
+    }
+
+    // اگر Step رایگان خریداری شده باشد و ACTIVE باشد
+    if (
+      step.is_free === isFree.yes &&
+      studyDesk?.step_status === StepStatus.ACTIVE
+    ) {
+      return {
+        ...step,
+        is_purchased: true,
+        step_status: StepStatus.ACTIVE,
+      };
+    }
+
+    // اگر Step تکمیل شده باشد، فقط اطلاعات پایه نمایش داده شود
+    if (studyDesk?.step_status === StepStatus.COMPLETED) {
+      return {
+        id: step.id,
+        step_title: step.step_title,
+        is_purchased: true,
+        step_status: StepStatus.COMPLETED,
+      };
+    }
+
+    // اگر خریداری نشده باشد
+    if (!studyDesk) {
+      return {
+        id: step.id,
+        step_title: step.step_title,
+        step_status: StepStatus.LOCKED,
+        is_purchased: false,
+      };
+    }
+
+    // سایر Stepها
     return {
-      id: step.id,
-      step_title: step.step_title,
+      ...step,
       is_purchased: true,
-      step_status: StepStatus.COMPLETED,
+      step_status: studyDesk.step_status,
     };
-  }
-
-  // اگر خریداری نشده باشد
-  if (!studyDesk) {
-    return {
-      id: step.id,
-      step_title: step.step_title,
-      step_status: StepStatus.LOCKED,
-      is_purchased: false,
-    };
-  }
-
-  // سایر Stepها
-  return {
-    ...step,
-    is_purchased: true,
-    step_status: studyDesk.step_status,
-  };
-});
+  });
 
   return {
     ...course,
@@ -790,10 +811,9 @@ export const getCourseByIdForAdmin_service = async (
 
     return {
       ...step,
+      is_free: step.is_free,
       is_purchased: !!studyDesk,
-      step_status: studyDesk
-        ? studyDesk.step_status
-        : StepStatus.LOCKED,
+      step_status: studyDesk ? studyDesk.step_status : StepStatus.LOCKED,
     };
   });
 

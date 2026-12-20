@@ -21,6 +21,11 @@ enum isPublished {
   no = "no",
 }
 
+export enum isFree{
+  yes = "yes",
+  no = "no",
+}
+
 export enum StepStatusMain {
   ACTIVE = "active",
   COMPLETED = "completed",
@@ -63,6 +68,14 @@ export class steps {
     default: isPublished.no,
   })
   is_published!: isPublished;
+
+  @Column({
+    type: "enum",
+    enum: isFree,
+    default: isFree.no,
+  })
+  is_free!: isFree;
+
 
   // Step
   @ManyToOne(() => Course, (course) => course.steps, {

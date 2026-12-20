@@ -25,12 +25,18 @@ export const createStudyDesk_controller: RequestHandler = async (
   next,
 ) => {
   try {
-    const { type } = req.query;
+    const { type, isFree } = req.query;
+  
     const data = createStudyDeskSchema.parse(req.body);
-    if (typeof type !== "string") {
+    if (type !== undefined) {
+      if (typeof type !== "string") {
+        throw new AppError("Invalid type", 400);
+      }
+    }
+    if (typeof isFree !== "string") {
       throw new AppError("Invalid type", 400);
     }
-    const result = await studyDesk_Service(data, type);
+    const result = await studyDesk_Service(data, type, isFree);
     res.status(201).json({
       status: "success",
       message: "Study Desk User created successfully",

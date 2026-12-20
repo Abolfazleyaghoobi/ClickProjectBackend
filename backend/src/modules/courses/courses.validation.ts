@@ -1,5 +1,6 @@
 import z from "zod";
 import { isPublished } from "../path/entity/path.entity";
+import { isFree } from "./entity/step.entity";
 
 export const createCourseSchema = z.object({
   title: z.string().min(1).max(100),
@@ -20,6 +21,7 @@ export const createCourseSchema = z.object({
         rules_description: z.string().max(150).nullable().optional(),
 
         is_published: z.enum(isPublished),
+        is_free:z.enum(isFree),
 
         links: z
           .array(
@@ -53,6 +55,7 @@ export const createCourseSchema = z.object({
     .default([]),
 });
 
+
 export const updateCourseSchema = z.object({
   title: z.string().min(1).max(100).optional(),
 
@@ -68,19 +71,23 @@ export const updateCourseSchema = z.object({
 
   steps: z.array(
     z.object({
-      id: z.number().int().positive().optional(),
+      id: z.coerce.number().int().positive().optional(),
 
       step_title: z.string().min(1).max(60).optional(),
+
       step_description: z.string().min(1).optional(),
 
       project_description: z.string().max(150).nullable().optional(),
+
       rules_description: z.string().max(150).nullable().optional(),
 
       is_published: z.enum(isPublished).optional(),
 
+      is_free: z.enum(isFree).optional(),
+
       links: z.array(
         z.object({
-          id: z.number().int().positive().optional(),
+          id: z.coerce.number().int().positive().optional(),
           link_title: z.string().min(1).max(60).optional(),
           url: z.string().url().optional(),
         }),
@@ -88,17 +95,18 @@ export const updateCourseSchema = z.object({
 
       Research: z.array(
         z.object({
-          id: z.number().int().positive().optional(),
+          id: z.coerce.number().int().positive().optional(),
           title: z.string().min(1).optional(),
         }),
       ).optional(),
 
       Conference: z.array(
         z.object({
-          id: z.number().int().positive().optional(),
+          id: z.coerce.number().int().positive().optional(),
           title: z.string().min(1).optional(),
         }),
       ).optional(),
     }),
   ).optional(),
 });
+

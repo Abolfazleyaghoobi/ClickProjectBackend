@@ -86,8 +86,7 @@ export class User {
   @Column({ type: "boolean", unsigned: true, default: false })
   changeNumber!: boolean;
 
-  @Column({ type: "int", unsigned: true, default: 0 })
-  step_balance!: number;
+
 
   @Column({ type: "int", unsigned: true, default: 0 })
   step_balance_green!: number;

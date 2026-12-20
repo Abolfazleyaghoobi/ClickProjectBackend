@@ -1,4 +1,5 @@
 import { isPublished } from "../path/entity/path.entity";
+import { isFree } from "./entity/step.entity";
 
 
 
@@ -22,6 +23,7 @@ interface CreateStepDTO {
   project_description?: string | null;
   rules_description?: string | null;
   is_published: isPublished;
+  is_free:isFree,
 
   links?: CreateLinkDTO[];
   Research?: CreateResearchDTO[];
@@ -32,7 +34,6 @@ export interface createCourseDTO {
   title: string;
   description: string;
   is_published: isPublished;
-
   steps: CreateStepDTO[];
 }
 
@@ -60,7 +61,7 @@ interface UpdateStepDTO {
   project_description?: string | null;
   rules_description?: string | null;
   is_published?: isPublished;
-
+is_free?:isFree,
   links?: UpdateLinkDTO[];
   Research?: UpdateResearchDTO[];
   Conference?: UpdateConferenceDTO[];
