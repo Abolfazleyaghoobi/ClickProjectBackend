@@ -17,7 +17,190 @@ import {
   TransactionStatus,
   TransactionType,
 } from "./payment.dto";
+import { transaction_repository } from "./payment.repository";
+import { Admins } from "../admin/entity/admin.entity";
 
+// admins
+
+export const getAllTransaction_service = async () => {
+  return await transaction_repository.find({
+    relations: {
+      images: true,
+      user: {
+        profile: true,
+      },
+    },
+  });
+};
+
+export const acceptedTransaction_service = async (
+  Tid: string,
+  userId: string,
+  statusT: TransactionStatus,
+  message?: string,
+) => {
+  return AppDataSource.transaction(async (manager) => {
+    const userRepo = manager.getRepository(User);
+    const transactionRepo = manager.getRepository(Transaction);
+    const notification_rep = manager.getRepository(Notification);
+    const user_rep = manager.getRepository(NotificationRecipient);
+
+    // find user
+    const isUser = await userRepo.findOne({
+      where: {
+        id: userId,
+      },
+    });
+    if (!isUser) {
+      throw new AppError("user not found", 404);
+    }
+    // accespt transaction
+    const transaction = await transactionRepo.findOne({
+      where: {
+        id: Tid,
+        user: {
+          id: userId,
+        },
+      },
+    });
+    if (!transaction) {
+      throw new AppError("transaction not found", 404);
+    }
+    if (transaction.status_transactin === TransactionStatus.APPROVED) {
+      throw new AppError("transaction already accepted", 409);
+    }
+    transaction.status_transactin = statusT;
+    if (message) {
+      transaction.message_admin = message;
+    }
+    await transaction_repository.save(transaction);
+    // add blance
+    if (transaction.status_transactin === TransactionStatus.APPROVED) {
+      isUser.step_balance_green =
+        transaction.step_blancs + isUser.step_balance_green;
+      await usersRepository.save(isUser);
+    }
+
+    // prepare notification
+    const content: DeepPartial<NotificationContentBlock>[] = [
+      {
+        type: "text",
+        value: "alizadeh",
+      },
+    ];
+
+    // add notification
+    const notification = notification_rep.create({
+      sender_name: "پشتیبانی",
+      title: "موفق",
+      content,
+      audience_type: AudienceType.USER,
+    });
+
+    await notification_rep.save(notification);
+
+    // send notification to user
+    const user_notif = user_rep.create({
+      user_id: isUser.id,
+      notification_id: notification.id,
+    });
+
+    await user_rep.save(user_notif);
+    return transaction;
+  });
+};
+
+export const Inventory_increase_by_admin_service = async (
+  userID: string,
+  adminID: string,
+  status: TransactionStatus,
+  blance: string,
+  message?: string,
+) => {
+  return AppDataSource.transaction(async (manager) => {
+    const userRepo = manager.getRepository(User);
+    const transactionRepo = manager.getRepository(Transaction);
+    const notification_rep = manager.getRepository(Notification);
+    const user_rep = manager.getRepository(NotificationRecipient);
+    const admin_rep = manager.getRepository(Admins);
+
+    // Validate balance
+    const amount = Number(blance);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new AppError("invalid balance", 400);
+    }
+
+    // Find user
+    const isUser = await userRepo.findOne({
+      where: {
+        id: userID,
+      },
+    });
+
+    if (!isUser) {
+      throw new AppError("user not found", 404);
+    }
+
+    // Find admin
+    const isAdmin = await admin_rep.findOne({
+      where: {
+        id: adminID,
+      },
+    });
+
+    if (!isAdmin) {
+      throw new AppError("admin not found", 404);
+    }
+
+    // Create transaction
+    const transaction1 = await transactionRepo.save({
+      user: isUser,
+      step_blancs: amount,
+      status_transactin: status,
+      message_admin: message || null,
+    });
+
+    // Update user balance using the same transaction manager
+    await manager.query(
+      `UPDATE users
+       SET step_balance_purple = step_balance_purple + ?,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [amount, userID],
+    );
+
+    // Prepare notification
+    const content: DeepPartial<NotificationContentBlock>[] = [
+      {
+        type: "text",
+        value: "عالی بود",
+      },
+    ];
+
+    // Create notification
+    const notification = notification_rep.create({
+      sender_name: "ادمین",
+      title: "موفق",
+      content,
+      audience_type: AudienceType.USER,
+    });
+
+    await notification_rep.save(notification);
+
+    // Send notification to user
+    const user_notif = user_rep.create({
+      user_id: isUser.id,
+      notification_id: notification.id,
+    });
+
+    await user_rep.save(user_notif);
+
+    return transaction1;
+  });
+};
+
+// users
 
 export const createTransaction_service = async (
   data: createTransactionDto,
@@ -100,3 +283,12 @@ export const createTransaction_service = async (
   });
 };
 
+export const getTransactionsByUser_service = async (userId: string) => {
+  const isExistUser = await usersRepository.findOne({ where: { id: userId } });
+  if (!isExistUser) throw new AppError("user not found", 404);
+
+  return await transaction_repository.find({
+    where: { user: { id: userId } },
+    relations: { images: true },
+  });
+};

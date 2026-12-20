@@ -27,7 +27,10 @@ import { StudyDeskConfernceReview } from "./entity/StudyDeskConfernceReview.enti
 import { checkAndCompleteStudyDeskStep } from "../../shared/utils/checkAnd";
 import { UserMentors } from "../admin/entity/user.admin.entity";
 
-export const studyDesk_Service = async (data: createStudyDeskDto) => {
+export const studyDesk_Service = async (
+  data: createStudyDeskDto,
+  type: string,
+) => {
   return await AppDataSource.transaction(async (manager) => {
     const userRepo = manager.getRepository(User);
     const courseRepo = manager.getRepository(Course);
@@ -95,25 +98,37 @@ export const studyDesk_Service = async (data: createStudyDeskDto) => {
       throw new AppError("step User already completed", 409);
     }
 
-    // Deduct step balance from user
-    user.step_balance = user.step_balance - 1;
-    await userRepo.save(user);
-    // Create StudyDeskUser
-    const selectedStep = course.steps.find((step) => step.id === data.step_id);
+   // Find selected step
+const selectedStep = course.steps.find(
+  (step) => step.id === data.step_id,
+);
 
-    if (!selectedStep) {
-      throw new AppError("Step not found in this course", 404);
-    }
+if (!selectedStep) {
+  throw new AppError("Step not found in this course", 404);
+}
 
-    const studyDesk = studyDeskUserRepo.create({
-      user,
-      course: [course],
-      steps: selectedStep,
-      projectRequired: Boolean(selectedStep.project_description),
-      conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
-    });
+// Create StudyDeskUser
+const studyDesk = studyDeskUserRepo.create({
+  user,
+  course: [course],
+  steps: selectedStep,
+  projectRequired: Boolean(selectedStep.project_description),
+  conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
 
-    return await studyDeskUserRepo.save(studyDesk);
+  step_blance_green: type === "green" ? 1 : 0,
+  step_blance_purple: type === "purple" ? 1 : 0,
+});
+
+// Deduct step balance from user
+if (type === "green") {
+  user.step_balance_green -= 1;
+  await userRepo.save(user);
+} else if (type === "purple") {
+  user.step_balance_purple -= 1;
+  await userRepo.save(user);
+}
+
+return await studyDeskUserRepo.save(studyDesk);
   });
 };
 
@@ -278,7 +293,7 @@ export const reviewProjectService = async (data: ReviewProjectData) => {
 
     if (!admin) {
       mentor = await mentorRep.findOne({
-        where: { id: data.id  },
+        where: { id: data.id },
       });
     }
 
@@ -401,7 +416,7 @@ export const reviewConferenceService = async (data: ReviewConferenceData) => {
 
     if (!admin) {
       mentor = await mentorRepo.findOne({
-        where: { id:data.id},
+        where: { id: data.id },
       });
     }
 

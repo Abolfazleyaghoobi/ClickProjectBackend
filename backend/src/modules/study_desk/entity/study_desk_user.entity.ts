@@ -62,8 +62,14 @@ export class StudyDeskUser {
     type: "int",
     default: 0,
   })
-  price_paid!: number;
+  step_blance_green!: number;
 
+
+    @Column({
+    type: "int",
+    default: 0,
+  })
+  step_blance_purple!: number;
   @Column({
     type: "enum",
     enum: StepStatus,

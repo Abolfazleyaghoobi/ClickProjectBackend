@@ -25,15 +25,18 @@ export const createStudyDesk_controller: RequestHandler = async (
   next,
 ) => {
   try {
+    const { type } = req.query;
     const data = createStudyDeskSchema.parse(req.body);
-    const result = await studyDesk_Service(data);
+    if (typeof type !== "string") {
+      throw new AppError("Invalid type", 400);
+    }
+    const result = await studyDesk_Service(data, type);
     res.status(201).json({
       status: "success",
       message: "Study Desk User created successfully",
       data: result,
     });
   } catch (err) {
-  
     if (err instanceof ZodError) {
       const zodERR = err.issues.map((issue: any) => ({
         field: issue.path.join("."),
@@ -90,11 +93,7 @@ export const getProjectsController: RequestHandler = async (req, res, next) => {
     if (!user_id || !step_id) {
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
-    const projects = await getProjectsService(
-      user_id,
-      Number(step_id),
-    
-    );
+    const projects = await getProjectsService(user_id, Number(step_id));
 
     res.status(200).json({
       message: "پروژه‌ها با موفقیت دریافت شدند",
@@ -149,11 +148,7 @@ export const getConferencesController: RequestHandler = async (
       throw new AppError("شناسه کاربر و استیپ الزامی هستند", 400);
     }
 
-    const conferences = await getConferencesService(
-      user_id,
-      Number(step_id),
-  
-    );
+    const conferences = await getConferencesService(user_id, Number(step_id));
 
     res.status(200).json({
       message: "کنفرانس‌ها با موفقیت دریافت شدند",
@@ -190,14 +185,13 @@ export const reviewProjectController: RequestHandler = async (
   next,
 ) => {
   try {
-    const {id}= decodeToken(req.cookies.admin_token);
-    
-    if(!id){
+    const { id } = decodeToken(req.cookies.admin_token);
+
+    if (!id) {
       throw new AppError("شما مجاز به این عملیات نیستید", 401);
     }
     const projectId = String(req.params.projectId);
     const { rating, status, adminMessage } = req.body;
-   
 
     const files = req.files as Express.Multer.File[] | undefined;
 
@@ -231,7 +225,7 @@ export const reviewProjectController: RequestHandler = async (
       });
       return;
     }
-    if(typeof id !== "string"){
+    if (typeof id !== "string") {
       throw new AppError("wrong token", 401);
     }
     const result = await reviewProjectService({
@@ -253,9 +247,6 @@ export const reviewProjectController: RequestHandler = async (
   }
 };
 
-
-
-
 export const getAllConferencesController: RequestHandler = async (
   req,
   res,
@@ -274,22 +265,16 @@ export const getAllConferencesController: RequestHandler = async (
   }
 };
 
-
-
-
-
 export const reviewConferenceController: RequestHandler = async (
   req,
   res,
   next,
 ) => {
   try {
-      const {id}= decodeToken(req.cookies.admin_token);
+    const { id } = decodeToken(req.cookies.admin_token);
     const conferenceId = String(req.params.conferenceId);
-  
-   
-    const { rating, status, adminMessage } = req.body;
 
+    const { rating, status, adminMessage } = req.body;
 
     const parsedRating = Number(rating);
 
