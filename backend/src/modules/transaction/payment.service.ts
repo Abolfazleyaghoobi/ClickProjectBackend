@@ -152,11 +152,12 @@ export const Inventory_increase_by_admin_service = async (
     if (!isAdmin) {
       throw new AppError("admin not found", 404);
     }
-
+  
     // Create transaction
     const transaction1 = await transactionRepo.save({
       user: isUser,
       step_blancs: amount,
+      type: TransactionType.PURPLE,
       status_transactin: status,
       message_admin: message || null,
     });
