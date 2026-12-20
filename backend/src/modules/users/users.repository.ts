@@ -20,6 +20,7 @@ export const userCertificateRepository =
   AppDataSource.getRepository(UserCertificate);
 
 export const GetAllUsers_Repository = async (data: GetInfoUserDTO) => {
+  
   if (!data.id && !data.username) {
     throw new AppError("id or username is required", 400);
   }
@@ -48,7 +49,8 @@ export const GetAllUsers_Repository = async (data: GetInfoUserDTO) => {
       phone: true,
       status: true,
       level: true,
-      step_balance: true,
+     step_balance_green:true,
+     step_balance_purple:true,
       role: true,
       profile: {
         display_name: true,

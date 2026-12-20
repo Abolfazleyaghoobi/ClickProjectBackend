@@ -7,6 +7,7 @@ export const authenticate: RequestHandler = (req, res, next) => {
 
   try {
     const token = req.cookies.access_token;
+
     if (!token) {
       return next(new AppError("token is not found", 401));
     }

@@ -129,6 +129,8 @@ export const login_service = async (data: Login_interface) => {
 
 // get info user
 export const getInfo_servece = async (data: GetInfoUserDTO) => {
+
+ 
   if (!data.id && !data.username) {
     throw new AppError("id or username is required", 400);
   }
@@ -137,6 +139,7 @@ export const getInfo_servece = async (data: GetInfoUserDTO) => {
   }
 
   const user = await GetAllUsers_Repository(data);
+ 
 
   return user;
 };

@@ -142,18 +142,24 @@ export const getInfoUser_controller: RequestHandler = async (
   next,
 ) => {
   try {
+
     const cookeId = req.cookies.access_token;
+  
+    
     if (!cookeId) {
       return next(new AppError("token is not found", 401));
     }
     const decoded = decodeToken(cookeId);
+    
+  
     
     if (!decoded || typeof decoded === "string") {
       throw new AppError("Invalid token", 401);
     }
 
 
-    const result = await getInfo_servece({ id: decoded.id });
+  
+    const result = await getInfo_servece({id: decoded.id});
     // console.log('result', result)
 
     res.status(200).json({
@@ -162,6 +168,7 @@ export const getInfoUser_controller: RequestHandler = async (
       data: result,
     });
   } catch (err: any) {
+  
     return next(mapDatabaseError(err));
   }
 };
