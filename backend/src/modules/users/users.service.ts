@@ -152,6 +152,7 @@ export const updateProfile_service = async (
     avatar_url?: Express.Multer.File[];
     banner_url?: Express.Multer.File[];
   },
+  avatar_url?:string
 ) => {
   const profile = await profileRepository.findOne({
     where: { user_id: userId },
@@ -176,11 +177,16 @@ export const updateProfile_service = async (
   // Avatar
   const avatarFile = files?.avatar_url?.[0];
 
-  if (avatarFile) {
+if (!avatar_url){
+    if (avatarFile) {
     updateData.avatar_url = `/upload/${avatarFile.filename}`;
   } else if (data.avatar_url === null) {
     updateData.avatar_url = null;
   }
+
+}else{
+    updateData.avatar_url = avatar_url
+}
 
   // Banner
   const bannerFile = files?.banner_url?.[0];

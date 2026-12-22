@@ -57,7 +57,7 @@ export const updateCard_controller: RequestHandler = async (req, res, next) => {
 export const getAllCards_controller: RequestHandler = async (req, res, next) => {
     try {
         const result = await get_all_cards_service();
-        res.status(200).json(result);
+        res.status(200).json({data:result});
     } catch (err) {
         return next(mapDatabaseError(err));
     }

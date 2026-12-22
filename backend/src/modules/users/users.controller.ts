@@ -269,9 +269,11 @@ export const updateProfile_controller: RequestHandler = async (
   res,
   next,
 ) => {
+ 
+  
   try {
     
-      
+      const avatar_url = req.body.avatar_url;
       
       const token = req.cookies.access_token;
       const decoded = decodeToken(token);
@@ -292,7 +294,7 @@ export const updateProfile_controller: RequestHandler = async (
 
       const data = UpdateProfileSchema.parse(req.body);
 
-      const result = await updateProfile_service(decoded.id, data,files);
+      const result = await updateProfile_service(decoded.id, data,files,avatar_url);
 
       return res.status(200).json({
         success: true,
