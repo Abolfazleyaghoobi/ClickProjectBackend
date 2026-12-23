@@ -2,13 +2,13 @@
   "name": "clickproject",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-"scripts": {
-  "dev": "tsx watch backend/src/server.ts",
-  "build": "tsc",
-  "start": "node dist/server.js",
-  "typecheck": "tsc --noEmit"
-},
+  "main": "backend/dist/server.js",
+  "scripts": {
+    "dev": "tsx watch backend/src/server.ts",
+    "build": "tsc",
+    "start": "node backend/dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -43,3 +43,4 @@
     "typescript": "^7.0.2"
   }
 }
+
