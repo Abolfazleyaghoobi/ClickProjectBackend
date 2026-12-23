@@ -72,6 +72,7 @@ export interface updateCourseDTO {
   description?: string;
   image_url?: string | null;
   is_published?: isPublished;
+is_free?:isFree,
 
   steps?: UpdateStepDTO[];
 }

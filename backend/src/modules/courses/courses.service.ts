@@ -237,6 +237,7 @@ export const updateCourse_service = async (
               project_description: stepData.project_description ?? null,
               rules_description: stepData.rules_description ?? null,
               is_published: stepData.is_published,
+              is_free: stepData.is_free,
               course: course,
             });
 

@@ -36,7 +36,7 @@ export const createCourse_controller: RequestHandler = async (
     }
 
     let parsedSteps;
-
+    
     try {
       parsedSteps = JSON.parse(req.body.steps || "[]");
     } catch {
@@ -95,6 +95,7 @@ export const updateCourse_controller: RequestHandler = async (
     } catch {
       throw new AppError("ساختار اطلاعات Steps معتبر نیست", 400);
     } 
+   
 
     const body = {
       ...req.body,
@@ -109,6 +110,7 @@ export const updateCourse_controller: RequestHandler = async (
     }
 
     const data = updateCourseSchema.parse(body);
+
 
     const result = await updateCourse_service(id, data, files);
 
