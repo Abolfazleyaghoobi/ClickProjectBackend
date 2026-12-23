@@ -1,18 +1,33 @@
 import type { Socket } from "socket.io";
 import jwt from "jsonwebtoken";
 
+type SocketRole = "user" | "support";
+
+interface TokenPayload {
+  id: string | number;
+  type: SocketRole;
+}
+
 export async function socketAuth(
   socket: Socket,
   next: (error?: Error) => void
 ) {
   try {
-    const cookie = await import("cookie");
+    const role = socket.handshake.auth?.role as unknown;
 
+    if (role !== "user" && role !== "support") {
+      return next(new Error("UNAUTHORIZED"));
+    }
+
+    const cookie = await import("cookie");
     const cookies = cookie.parseCookie(
       socket.handshake.headers.cookie ?? ""
     );
 
-    const token = cookies.access_token || cookies.admin_token;
+    const token =
+      role === "support"
+        ? cookies.admin_token
+        : cookies.access_token;
 
     if (!token) {
       return next(new Error("UNAUTHORIZED"));
@@ -21,19 +36,17 @@ export async function socketAuth(
     const payload = jwt.verify(
       token,
       process.env.JWT_SECRET!
-    ) as { id: string | number; type: "user" | "support" };
-    
-    if (!payload.id || !["user", "support"].includes(payload.type)) {
+    ) as TokenPayload;
+
+    if (!payload.id || payload.type !== role) {
       return next(new Error("UNAUTHORIZED"));
     }
-  
 
     socket.data.userId = String(payload.id);
-    socket.data.userType = payload.type;
+    socket.data.userType = role;
 
-    next();
-  } catch(err) {
-    console.log('err', err)
-    next(new Error("UNAUTHORIZED"));
+    return next();
+  } catch {
+    return next(new Error("UNAUTHORIZED"));
   }
 }

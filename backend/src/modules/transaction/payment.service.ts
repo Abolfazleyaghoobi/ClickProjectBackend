@@ -33,6 +33,7 @@ export const getAllTransaction_service = async () => {
   });
 };
 
+
 export const acceptedTransaction_service = async (
   Tid: string,
   userId: string,
@@ -42,19 +43,21 @@ export const acceptedTransaction_service = async (
   return AppDataSource.transaction(async (manager) => {
     const userRepo = manager.getRepository(User);
     const transactionRepo = manager.getRepository(Transaction);
-    const notification_rep = manager.getRepository(Notification);
-    const user_rep = manager.getRepository(NotificationRecipient);
+    const notificationRepo = manager.getRepository(Notification);
+    const recipientRepo = manager.getRepository(NotificationRecipient);
 
-    // find user
+    // Find user
     const isUser = await userRepo.findOne({
       where: {
         id: userId,
       },
     });
+
     if (!isUser) {
       throw new AppError("user not found", 404);
     }
-    // accespt transaction
+
+    // Find transaction
     const transaction = await transactionRepo.findOne({
       where: {
         id: Tid,
@@ -63,25 +66,33 @@ export const acceptedTransaction_service = async (
         },
       },
     });
+
     if (!transaction) {
       throw new AppError("transaction not found", 404);
     }
+
     if (transaction.status_transactin === TransactionStatus.APPROVED) {
       throw new AppError("transaction already accepted", 409);
     }
+
+    // Update transaction status
     transaction.status_transactin = statusT;
+
     if (message) {
       transaction.message_admin = message;
     }
-    await transaction_repository.save(transaction);
-    // add blance
-    if (transaction.status_transactin === TransactionStatus.APPROVED) {
+
+    await transactionRepo.save(transaction);
+
+    // Update user balance
+    if (statusT === TransactionStatus.APPROVED) {
       isUser.step_balance_green =
         transaction.step_blancs + isUser.step_balance_green;
-      await usersRepository.save(isUser);
+
+      await userRepo.save(isUser);
     }
 
-    // prepare notification
+    // Prepare notification
     const content: DeepPartial<NotificationContentBlock>[] = [
       {
         type: "text",
@@ -89,26 +100,28 @@ export const acceptedTransaction_service = async (
       },
     ];
 
-    // add notification
-    const notification = notification_rep.create({
+    // Create notification
+    const notification = notificationRepo.create({
       sender_name: "پشتیبانی",
       title: "موفق",
       content,
       audience_type: AudienceType.USER,
     });
 
-    await notification_rep.save(notification);
+    await notificationRepo.save(notification);
 
-    // send notification to user
-    const user_notif = user_rep.create({
+    // Create notification recipient
+    const recipient = recipientRepo.create({
       user_id: isUser.id,
       notification_id: notification.id,
     });
 
-    await user_rep.save(user_notif);
+    await recipientRepo.save(recipient);
+
     return transaction;
   });
 };
+
 
 export const Inventory_increase_by_admin_service = async (
   userID: string,
