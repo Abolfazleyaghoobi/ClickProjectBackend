@@ -17,6 +17,8 @@ import { supportRouter } from "../modules/support/support.route";
 import leaderboardRouter from "../modules/UserLeaderboard/leaderboard.routes";
 import { cardRoute } from "../modules/card/card.route";
 import { transactionRouter } from "../modules/transaction/payment.route";
+import { rolesRouter } from "../modules/roles/roles.route";
+import { permissionsRouter } from "../modules/permissions/permissions.route";
 
 export const apiRoute = Router();
 
@@ -71,4 +73,11 @@ apiRoute.use("/card", cardRoute);
 
 // transaction route
 
+// roles route
+apiRoute.use("/roles", rolesRouter);
+// permissions route
+apiRoute.use("/permissions", permissionsRouter);
+
+
+// transaction route
 apiRoute.use("/transaction",transactionRouter)

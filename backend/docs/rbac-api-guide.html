@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دفترچه راهنمای API ماژول‌های نقش‌ها و دسترسی‌ها (Roles & Permissions)</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #0f172a;
+            --code-text: #38bdf8;
+            --post-color: #10b981;
+            --get-color: #3b82f6;
+            --patch-color: #f59e0b;
+            --delete-color: #ef4444;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 { margin: 0 0 0.5rem 0; font-size: 2.2rem; }
+        header p { margin: 0; opacity: 0.9; font-size: 1.1rem; }
+        .section {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+        h2 { color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; margin-top: 0; }
+        .endpoint {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .method-url { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .badge { padding: 0.35rem 0.75rem; border-radius: 0.5rem; font-weight: bold; font-size: 0.85rem; color: white; text-transform: uppercase; }
+        .badge.post { background-color: var(--post-color); }
+        .badge.get { background-color: var(--get-color); }
+        .badge.patch { background-color: var(--patch-color); }
+        .badge.delete { background-color: var(--delete-color); }
+        .url { font-family: monospace; font-size: 1.1rem; font-weight: bold; background: #e0e7ff; color: #312e81; padding: 0.25rem 0.5rem; border-radius: 0.35rem; }
+        .auth-badge { background: #fef3c7; color: #b45309; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-size: 0.8rem; font-weight: 600; }
+        p.desc { margin: 0.5rem 0 1rem 0; color: var(--text-muted); }
+        h4 { margin: 1rem 0 0.5rem 0; font-size: 0.95rem; }
+        pre { background: var(--code-bg); color: var(--code-text); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; direction: ltr; text-align: left; font-family: monospace; font-size: 0.9rem; margin: 0.5rem 0 0 0; }
+        .note { background: #eff6ff; border-right: 4px solid #3b82f6; padding: 1rem; border-radius: 0.35rem; margin-bottom: 1.5rem; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>دفترچه راهنمای API سیستم کنترل دسترسی (RBAC)</h1>
+            <p>مستندات کامل ماژول‌های نقش‌ها (Roles) و دسترسی‌ها (Permissions)</p>
+        </header>
+
+        <div class="note">
+            <strong>نکته امنیتی:</strong> تمامی درخواست‌های زیر نیازمند احراز هویت ادمین (`admin_token`) و دسترسی ادمین کل هستند.
+        </div>
+
+        <!-- Section 1: Permissions -->
+        <div class="section">
+            <h2>🔐 ۱. ماژول دسترسی‌ها (Permissions)</h2>
+            <p class="desc">مدیریت دسترسی‌های سیستمی.</p>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge post">POST</span>
+                    <span class="url">/api/permissions/create</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">ایجاد دسترسی جدید.</p>
+                <h4>بدنه درخواست (Body):</h4>
+                <pre>{
+  "name": "create_course",
+  "title": "ایجاد دوره آموزشی",
+  "description": "امکان ساخت دوره جدید"
+}</pre>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge get">GET</span>
+                    <span class="url">/api/permissions/getAll</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">دریافت لیست تمام دسترسی‌ها.</p>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge get">GET</span>
+                    <span class="url">/api/permissions/get/:id</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">دریافت مشخصات یک دسترسی با شناسه.</p>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge patch">PATCH</span>
+                    <span class="url">/api/permissions/update/:id</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">ویرایش دسترسی.</p>
+                <h4>بدنه درخواست (Body):</h4>
+                <pre>{
+  "title": "عنوان جدید دسترسی"
+}</pre>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge delete">DELETE</span>
+                    <span class="url">/api/permissions/delete/:id</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">حذف دسترسی.</p>
+            </div>
+        </div>
+
+        <!-- Section 2: Roles -->
+        <div class="section">
+            <h2>🛡️ ۲. ماژول نقش‌ها (Roles) و انتساب دسترسی‌ها</h2>
+            <p class="desc">مدیریت نقش‌ها و ارتباط چند به چند با دسترسی‌ها.</p>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge post">POST</span>
+                    <span class="url">/api/roles/create</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">ایجاد نقش جدید <strong>به همراه انتساب همزمان دسترسی‌ها</strong> با ارسال آرایه `permissionIds`.</p>
+                <h4>بدنه درخواست (Body):</h4>
+                <pre>{
+  "name": "JUNIOR_ADMIN",
+  "title": "ادمین مبتدی",
+  "description": "دسترسی به بخش پشتیبانی و ساخت دوره",
+  "permissionIds": ["1", "3", "5"]
+}</pre>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge get">GET</span>
+                    <span class="url">/api/roles/getAll</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">دریافت لیست تمام نقش‌ها به همراه دسترسی‌های هر نقش (`permissions`).</p>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge get">GET</span>
+                    <span class="url">/api/roles/get/:id</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">دریافت یک نقش به همراه دسترسی‌های آن.</p>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge patch">PATCH</span>
+                    <span class="url">/api/roles/update/:id</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">ویرایش مشخصات نقش و به‌روزرسانی همزمان دسترسی‌ها.</p>
+                <h4>بدنه درخواست (Body):</h4>
+                <pre>{
+  "title": "ادمین ارشد پشتیبانی",
+  "permissionIds": ["1", "2", "3", "4", "5"]
+}</pre>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge post">POST</span>
+                    <span class="url">/api/roles/:id/permissions</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">اختصاص دادن یا همگام‌سازی دسترسی‌ها به یک نقش (چندین دسترسی به یک رول).</p>
+                <h4>بدنه درخواست (Body):</h4>
+                <pre>{
+  "permissionIds": ["1", "3", "5"]
+}</pre>
+            </div>
+
+            <div class="endpoint">
+                <div class="method-url">
+                    <span class="badge delete">DELETE</span>
+                    <span class="url">/api/roles/delete/:id</span>
+                    <span class="auth-badge">نیازمند ادمین</span>
+                </div>
+                <p class="desc">حذف نقش.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
