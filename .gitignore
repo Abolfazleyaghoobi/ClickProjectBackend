@@ -82,3 +82,7 @@ Thumbs.db
 ehthumbs.db
 desktop.ini
 backend/upload/archives/main robat.zip
+backend/docs/mentor-ban-api-guide.html
+.gitignore
+note/data.txt
+backend/docs/user-ban-api-guide.html

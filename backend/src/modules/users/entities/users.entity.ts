@@ -19,6 +19,7 @@ import { StudyDeskUser } from "../../study_desk/entity/study_desk_user.entity";
 import { SupportConversation } from "../../support/entity/support_conversations.entity";
 import { UserMentors } from "../../admin/entity/user.admin.entity";
 import { Transaction } from "../../transaction/entity/payment.entity";
+import { UserBan } from "../../bans/entity/user_ban.entity";
 
 export enum AdminRole {
   MENTOR_MANAGER = "mentor_manager",
@@ -118,6 +119,9 @@ export class User {
 
   @OneToOne(() => UserMentors, (mentor) => mentor.user)
   mentor!: UserMentors;
+
+  @OneToOne(() => UserBan, (ban) => ban.user)
+  ban!: UserBan;
   @OneToMany(() => Transaction, (transaction) => transaction.user)
   transactions!: Transaction[];
   @Column({

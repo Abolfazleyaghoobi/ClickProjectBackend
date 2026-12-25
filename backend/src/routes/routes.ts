@@ -19,6 +19,7 @@ import { cardRoute } from "../modules/card/card.route";
 import { transactionRouter } from "../modules/transaction/payment.route";
 import { rolesRouter } from "../modules/roles/roles.route";
 import { permissionsRouter } from "../modules/permissions/permissions.route";
+import { userBanRouter } from "../modules/bans/user_ban.route";
 
 export const apiRoute = Router();
 
@@ -77,6 +78,10 @@ apiRoute.use("/card", cardRoute);
 apiRoute.use("/roles", rolesRouter);
 // permissions route
 apiRoute.use("/permissions", permissionsRouter);
+
+// user ban route
+apiRoute.use("/bans", userBanRouter);
+
 
 
 // transaction route

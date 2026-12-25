@@ -21,6 +21,7 @@ import {
   login_service,
   sendCodeForChange_service,
   showCodesForAdmin_service,
+  showUserAllForAdmin_service,
   updateAccount_service,
   updateProfile_service,
   updateProject_service,
@@ -449,3 +450,19 @@ export const getTopUser_controller: RequestHandler = async (req, res, next) => {
     return next(mapDatabaseError(err));
   }
 };
+
+
+
+export const showUser_controller: RequestHandler = async (req, res, next) => {
+  try {
+      const result = await showUserAllForAdmin_service();
+    res.status(200).json({
+      success: true,
+      message: "User retrieved successfully",
+      data: result,
+    })
+
+  } catch (error) {
+    
+  }
+}

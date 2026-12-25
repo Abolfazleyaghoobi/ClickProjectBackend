@@ -1,7 +1,16 @@
 import { RequestHandler } from "express";
 import { LoginSchema } from "./admin.validation";
 import { AppError } from "../../shared/errors/app.error";
-import { addMentor_service, loginAdmin_service, showAllUser_service } from "./admin.service";
+import {
+  addMentor_service,
+  loginAdmin_service,
+  showAllUser_service,
+  updateMentorPassword_service,
+  deleteMentor_service,
+  updateMentorRole_service,
+  removeMentorRole_service,
+  showAllMentor_service,
+} from "./admin.service";
 import { generateToken } from "../../shared/utils/generateJWT";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
 import { ZodError } from "zod";
@@ -42,8 +51,23 @@ export const loginAdmin_controller: RequestHandler = async (req, res, next) => {
     return next(mapDatabaseError(err));
   }
 };
+export const logoutAdmin_controller: RequestHandler = async (req, res, next) => {
+  try {
+    res.clearCookie("admin_token", {
+      httpOnly: true,
+      secure: false, // فقط محیط توسعه
+      sameSite: "lax",  
+      path: "/",
+    });
 
-
+    res.status(200).json({
+      success: true,
+      message: "admin logout successfully",
+    });
+  } catch (err: any) {
+    return next(mapDatabaseError(err));
+  } 
+}
 export const showAllUsers_controller: RequestHandler = async (req, res, next) => {
   try {
     const result = await showAllUser_service();
@@ -52,16 +76,106 @@ export const showAllUsers_controller: RequestHandler = async (req, res, next) =>
   } catch (err) {
     return next(mapDatabaseError(err));
   }
-}
-
+};
 
 export const addMentor_controller: RequestHandler = async (req, res, next) => {
   try {
-    const {id}=req.body;
-    const result = await addMentor_service(String(id));
+    const { userId, roleId } = req.body;
+    const idToUse = userId || req.body.id;
+    if (!idToUse) {
+      throw new AppError("شناسه کاربر الزامی است", 400);
+    }
+    if (!roleId) {
+      throw new AppError("شناسه رول الزامی است", 400);
+    }
+    const result = await addMentor_service(String(idToUse), String(roleId));
+
+    res.status(201).json({
+      message: "منتور با موفقیت ایجاد شد",
+      result,
+    });
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+};
+
+export const updateMentorPassword_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const { mentorId } = req.body;
+    const idToUse = mentorId || req.params.id || req.body.id;
+    if (!idToUse) {
+      throw new AppError("شناسه منتور الزامی است", 400);
+    }
+    const result = await updateMentorPassword_service(String(idToUse));
+
+    res.status(200).json({
+      message: "رمز عبور با موفقیت تغییر کرد",
+      result,
+    });
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+};
+
+export const deleteMentor_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const mentorId = req.params.id;
+    if (!mentorId) {
+      throw new AppError("شناسه منتور الزامی است", 400);
+    }
+    const result = await deleteMentor_service(String(mentorId));
 
     res.status(200).json(result);
   } catch (err) {
     return next(mapDatabaseError(err));
+  }
+};
+export const updateMentorRole_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const { mentorId, roleId } = req.body;
+    if (!mentorId || !roleId) {
+      throw new AppError("شناسه منتور و شناسه رول جدید الزامی هستند", 400);
+    }
+    const result = await updateMentorRole_service(String(mentorId), String(roleId));
+
+    res.status(200).json({
+      message: "رول منتور با موفقیت تغییر کرد",
+      result,
+    });
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+};
+
+export const removeMentorRole_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const mentorId = req.params.id;
+    if (!mentorId) {
+      throw new AppError("شناسه منتور الزامی است", 400);
+    }
+    const result = await removeMentorRole_service(String(mentorId));
+
+    res.status(200).json({
+      message: "رول منتور با موفقیت حذف شد",
+      result,
+    });
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+};
+
+
+
+
+export const showAllMentor_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const result = await showAllMentor_service();
+
+    res.status(200).json({
+      message: "لیست منتور ها",
+      result,
+    })
+  } catch (error) {
+    
   }
 }

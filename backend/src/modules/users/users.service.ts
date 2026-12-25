@@ -543,3 +543,21 @@ export const getTopUsers_service = async (page: number = 1, limit: number = 9) =
   };
 };
 
+
+
+
+export const showUserAllForAdmin_service = async () => {
+  // TODO: Implement pagination
+  const users = await  usersRepository.find({
+  
+    relations: {
+      profile: true,
+      study_desk_users:{
+        steps:true
+      }
+    }
+  
+  })
+ 
+   return users;
+}

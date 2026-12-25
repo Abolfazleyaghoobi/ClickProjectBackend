@@ -1,5 +1,5 @@
 import { Router } from "express";
-import {  assignCertificate_controller, createProject_controller, deleteProject_controller, getInfoUser_controller, getInfoUserByUsername_controller, getTopUser_controller, login_controller, logout_controller, register_controller, sendCodeForChange_controller, showCodeForChange_controller, updateAccount_controller, updateProfile_controller, updateProject_controller, verifyCodeForChange_controller } from "./users.controller";
+import {  assignCertificate_controller, createProject_controller, deleteProject_controller, getInfoUser_controller, getInfoUserByUsername_controller, getTopUser_controller, login_controller, logout_controller, register_controller, sendCodeForChange_controller, showCodeForChange_controller, showUser_controller, updateAccount_controller, updateProfile_controller, updateProject_controller, verifyCodeForChange_controller } from "./users.controller";
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { imageUpload } from "../media/media.upload";
 import { validateImageContent } from "../media/media.validation";
@@ -21,6 +21,9 @@ usersAuthRouter.post("/register",register_controller)
 usersAuthRouter.post("/login",login_controller)
 // logout user
 usersAuthRouter.post("/logout",logout_controller)
+// show user for admin 
+
+usersProfileRouter.get("/show",showUser_controller)
 
 // send code for change phone number
 usersProfileRouter.post("/sendCodeForChange",authenticate,sendCodeForChange_controller)
@@ -71,6 +74,9 @@ globalRouter.get('/getcourse_user',getAllCourse_controller)
 
 // get all top user
 globalRouter.get('/top_user',getTopUser_controller)
+
+
+
 
 
 
