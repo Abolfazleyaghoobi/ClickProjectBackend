@@ -10,19 +10,20 @@ import {
   showAllMentor_controller,
   logoutAdmin_controller,
 } from "./admin.controller";
+import { authenticateAdmin, isAccessAdmin } from "../../shared/middlewares/isAdmin.middleware";
 
 export const adminRouter = Router();
 
 adminRouter.post("/auth/login", loginAdmin_controller);
 adminRouter.post("/auth/logout",logoutAdmin_controller)
-adminRouter.get("/show_all_users", showAllUsers_controller);
-adminRouter.post("/add_mentor", addMentor_controller);
-adminRouter.patch("/update_mentor_password", updateMentorPassword_controller);
-adminRouter.delete("/delete_mentor/:id", deleteMentor_controller);
-adminRouter.patch("/update_mentor_role", updateMentorRole_controller);
-adminRouter.delete("/remove_mentor_role/:id", removeMentorRole_controller);
+adminRouter.get("/show_all_users",authenticateAdmin, isAccessAdmin , showAllUsers_controller);
+adminRouter.post("/add_mentor", authenticateAdmin, isAccessAdmin ,addMentor_controller);
+adminRouter.patch("/update_mentor_password", authenticateAdmin, isAccessAdmin ,updateMentorPassword_controller);
+adminRouter.delete("/delete_mentor/:id",authenticateAdmin, isAccessAdmin , deleteMentor_controller);
+adminRouter.patch("/update_mentor_role",authenticateAdmin, isAccessAdmin , updateMentorRole_controller);
+adminRouter.delete("/remove_mentor_role/:id",authenticateAdmin, isAccessAdmin , removeMentorRole_controller);
 
-adminRouter.get("/show_all_mentor", showAllMentor_controller);
+adminRouter.get("/show_all_mentor", authenticateAdmin, isAccessAdmin ,showAllMentor_controller);
 
 
 

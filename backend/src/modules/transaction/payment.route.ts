@@ -18,11 +18,11 @@ export const transactionRouter = Router();
 
 // admin
 
-transactionRouter.get("/get_all_transaction", getAllTransaction_controller);
+transactionRouter.get("/get_all_transaction",authenticateAdmin, isAccessAdmin , getAllTransaction_controller);
 
-transactionRouter.post("/accepted", acceptedTransaction_controller);
+transactionRouter.post("/accepted",authenticateAdmin, isAccessAdmin , acceptedTransaction_controller);
 
-transactionRouter.post("/add_blance_admin",Inventoryـincreaseـbyـadmin_controller)
+transactionRouter.post("/add_blance_admin",authenticateAdmin, isAccessAdmin ,Inventoryـincreaseـbyـadmin_controller)
 
 // users
 transactionRouter.post(
