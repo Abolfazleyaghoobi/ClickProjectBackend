@@ -35,7 +35,7 @@ export const banUser_controller: RequestHandler = async (req, res, next) => {
 
 export const unbanUser_controller: RequestHandler = async (req, res, next) => {
   try {
-    const token = req.cookies.access_token || req.cookies.admin_token;
+    const token =req.cookies.admin_token;
     if (!token) {
       throw new AppError("توکن احراز هویت یافت نشد", 401);
     }

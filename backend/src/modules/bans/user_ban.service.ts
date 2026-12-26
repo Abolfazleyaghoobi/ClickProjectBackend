@@ -12,7 +12,7 @@ export const banUser_service = async (data: BanUserDto, adminId: string) => {
   if (!adminFather) {
     admin = await mentorRepository.findOneBy({ id: adminId });
   }
-  console.log("admin", admin);
+
 
   // Find target user
   const targetUser = await usersRepository.findOne({
