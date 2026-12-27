@@ -86,3 +86,4 @@ backend/docs/mentor-ban-api-guide.html
 .gitignore
 note/data.txt
 backend/docs/user-ban-api-guide.html
+backend/docs/admin-me-api-guide.html

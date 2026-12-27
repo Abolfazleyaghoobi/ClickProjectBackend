@@ -1,5 +1,8 @@
 import { RequestHandler } from "express";
-import { createPermissionSchema, updatePermissionSchema } from "./permissions.validation";
+import {
+  createPermissionSchema,
+  updatePermissionSchema,
+} from "./permissions.validation";
 import {
   createPermission_service,
   deletePermission_service,
@@ -10,11 +13,18 @@ import {
 import { ZodError } from "zod";
 import { AppError } from "../../shared/errors/app.error";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
+import { decodeToken } from "../../shared/utils/decode";
+import { isPermissions } from "../../shared/utils/isPermissions";
+import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 /**
  * کنترلر ایجاد دسترسی جدید توسط ادمین
  */
-export const createPermission_controller: RequestHandler = async (req, res, next) => {
+export const createPermission_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
     const data = createPermissionSchema.parse(req.body);
     const result = await createPermission_service(data);
@@ -37,7 +47,11 @@ export const createPermission_controller: RequestHandler = async (req, res, next
 /**
  * کنترلر ویرایش دسترسی توسط ادمین
  */
-export const updatePermission_controller: RequestHandler = async (req, res, next) => {
+export const updatePermission_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
     const id = req.params.id as string;
     const data = updatePermissionSchema.parse(req.body);
@@ -61,7 +75,11 @@ export const updatePermission_controller: RequestHandler = async (req, res, next
 /**
  * کنترلر حذف دسترسی توسط ادمین
  */
-export const deletePermission_controller: RequestHandler = async (req, res, next) => {
+export const deletePermission_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
     const id = req.params.id as string;
     const result = await deletePermission_service(id);
@@ -77,8 +95,28 @@ export const deletePermission_controller: RequestHandler = async (req, res, next
 /**
  * کنترلر دریافت لیست تمام دسترسی‌ها
  */
-export const getAllPermissions_controller: RequestHandler = async (req, res, next) => {
+export const getAllPermissions_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = decodeToken(token);
+    if (!decode || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+    const resultPermission = await isPermissions(
+      decode.id,
+      PERMISSIONSMENTOR.ROLES,
+    );
+
+    if (!resultPermission) {
+      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+    }
     const result = await getAllPermissions_service();
     res.status(200).json({
       message: "لیست دسترسی‌ها",
@@ -92,7 +130,11 @@ export const getAllPermissions_controller: RequestHandler = async (req, res, nex
 /**
  * کنترلر دریافت یک دسترسی مشخص با شناسه
  */
-export const getPermissionById_controller: RequestHandler = async (req, res, next) => {
+export const getPermissionById_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
     const id = req.params.id as string;
     const result = await getPermissionById_service(id);

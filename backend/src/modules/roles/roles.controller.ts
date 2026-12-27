@@ -12,6 +12,9 @@ import {
 import { ZodError } from "zod";
 import { AppError } from "../../shared/errors/app.error";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
+import { decodeToken } from "../../shared/utils/decode";
+import { isPermissions } from "../../shared/utils/isPermissions";
+import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 /**
  * کنترلر ایجاد رول جدید توسط ادمین
@@ -79,8 +82,28 @@ export const deleteRole_controller: RequestHandler = async (req, res, next) => {
 /**
  * کنترلر دریافت لیست تمام رول‌ها به همراه دسترسی‌ها
  */
-export const getAllRoles_controller: RequestHandler = async (req, res, next) => {
+export const getAllRoles_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = decodeToken(token);
+    if (!decode || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+    const resultPermission = await isPermissions(
+      decode.id,
+      PERMISSIONSMENTOR.ROLES,
+    );
+
+    if (!resultPermission) {
+      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+    }
     const result = await getAllRoles_service();
     res.status(200).json({
       message: "لیست رول‌ها",
@@ -94,7 +117,11 @@ export const getAllRoles_controller: RequestHandler = async (req, res, next) => 
 /**
  * کنترلر دریافت یک رول مشخص با شناسه به همراه دسترسی‌ها
  */
-export const getRoleById_controller: RequestHandler = async (req, res, next) => {
+export const getRoleById_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
     const id = req.params.id as string;
     const result = await getRoleById_service(id);
@@ -110,7 +137,11 @@ export const getRoleById_controller: RequestHandler = async (req, res, next) => 
 /**
  * کنترلر اختصاص دادن یا همگام‌سازی دسترسی‌ها به یک رول
  */
-export const assignPermissionsToRole_controller: RequestHandler = async (req, res, next) => {
+export const assignPermissionsToRole_controller: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
     const roleId = req.params.id as string;
     const { permissionIds } = assignPermissionsToRoleSchema.parse(req.body);

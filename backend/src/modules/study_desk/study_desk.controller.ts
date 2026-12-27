@@ -18,6 +18,8 @@ import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
 import { ConferenceStatus } from "./entity/study_desk_conference.entity";
 import { ProjectStatus } from "./entity/StudyDeskProjectReview.entity";
 import { decodeToken } from "../../shared/utils/decode";
+import { isPermissions } from "../../shared/utils/isPermissions";
+import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 export const createStudyDesk_controller: RequestHandler = async (
   req,
@@ -26,7 +28,7 @@ export const createStudyDesk_controller: RequestHandler = async (
 ) => {
   try {
     const { type, isFree } = req.query;
-  
+
     const data = createStudyDeskSchema.parse(req.body);
     if (type !== undefined) {
       if (typeof type !== "string") {
@@ -173,6 +175,22 @@ export const getAllProjectsController: RequestHandler = async (
   next,
 ) => {
   try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = decodeToken(token);
+    if (!decode || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+    const resultPermission = await isPermissions(
+      decode.id,
+      PERMISSIONSMENTOR.REVIEW,
+    );
+
+    if (!resultPermission) {
+      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+    }
     const projects = await getAllProjectsService();
 
     res.status(200).json({
@@ -259,6 +277,22 @@ export const getAllConferencesController: RequestHandler = async (
   next,
 ) => {
   try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = decodeToken(token);
+    if (!decode || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+    const resultPermission = await isPermissions(
+      decode.id,
+      PERMISSIONSMENTOR.REVIEW,
+    );
+
+    if (!resultPermission) {
+      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+    }
     const conferences = await getAllConferencesService();
 
     res.status(200).json({

@@ -4,6 +4,9 @@ import { AppError } from "../../shared/errors/app.error";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
 import { ZodError } from "zod";
 import { getAllPath_service, pathCreate_service, pathDelete_service, pathUpdate_service } from "./path.service";
+import { decodeToken } from "../../shared/utils/decode";
+import { isPermissions } from "../../shared/utils/isPermissions";
+import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 export const createPath_controller: RequestHandler = async (req, res, next) => {
   try {
@@ -35,6 +38,22 @@ export const createPath_controller: RequestHandler = async (req, res, next) => {
 };
 
 export const getAllPaths_controller: RequestHandler = async (req, res) => {
+     const token = req.cookies.admin_token;
+      if (!token) {
+        throw new AppError("توکن احراز هویت یافت نشد", 401);
+      }
+      const decode = decodeToken(token);
+      if (!decode || !decode.id) {
+        throw new AppError("توکن نامعتبر است", 401);
+      }
+      const resultPermission = await isPermissions(
+        decode.id,
+        PERMISSIONSMENTOR.PATH,
+      );
+  
+      if (!resultPermission) {
+        throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+      }
   const resutl = await getAllPath_service();
   res.status(200).json({ message:resutl });
 };

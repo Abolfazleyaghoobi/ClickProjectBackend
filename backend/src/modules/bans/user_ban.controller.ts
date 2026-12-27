@@ -9,6 +9,8 @@ import {
 } from "./user_ban.service";
 import { AppError } from "../../shared/errors/app.error";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
+import { isPermissions } from "../../shared/utils/isPermissions";
+import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 export const banUser_controller: RequestHandler = async (req, res, next) => {
   try {
@@ -20,7 +22,11 @@ export const banUser_controller: RequestHandler = async (req, res, next) => {
     if (!decode || !decode.id) {
       throw new AppError("توکن نامعتبر است", 401);
     }
-
+    const resultPermission = await isPermissions(decode.id, PERMISSIONSMENTOR.BAN);
+   
+    if (!resultPermission) {
+      throw new AppError("شما به این عملیات مسدودیت کردن  دسترسی ندارید", 403);
+    }
     const data = banUserSchema.parse(req.body);
     const result = await banUser_service(data, decode.id);
 
@@ -43,7 +49,11 @@ export const unbanUser_controller: RequestHandler = async (req, res, next) => {
     if (!decode || !decode.id) {
       throw new AppError("توکن نامعتبر است", 401);
     }
-
+const resultPermission = await isPermissions(decode.id, PERMISSIONSMENTOR.UNBAN);
+   
+    if (!resultPermission) {
+      throw new AppError("شما به این عملیات رفع مسدودیت دسترسی ندارید", 403);
+      }
     const data = unbanUserSchema.parse(req.body);
     const result = await unbanUser_service(data, decode.id);
 

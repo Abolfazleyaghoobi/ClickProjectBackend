@@ -5,6 +5,8 @@ import { ZodError } from "zod";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
 import { create_notification_service, delete_notification_by_id_service, get_all_notifications_service, get_all_notifications_user_service, get_notification_by_id_service, get_notification_by_id_user_service, update_notification_service } from "./notifications.service";
 import { decodeToken } from "../../shared/utils/decode";
+import { isPermissions } from "../../shared/utils/isPermissions";
+import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 export const uploadIMG_notifications_controller: RequestHandler = async (
   req,
@@ -62,7 +64,22 @@ export const create_notifications_controller: RequestHandler = async (req,res,ne
 
 export const get_notifications_controller: RequestHandler = async (req,res,next)=>{
   try {
+     const token = req.cookies.admin_token;
+      if (!token) {
+        throw new AppError("توکن احراز هویت یافت نشد", 401);
+      }
+      const decode = decodeToken(token);
+      if (!decode || !decode.id) {
+        throw new AppError("توکن نامعتبر است", 401);
+      }
+      const resultPermission = await isPermissions(
+        decode.id,
+        PERMISSIONSMENTOR.NOTIFICATION,
+      );
   
+      if (!resultPermission) {
+        throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+      }
     const result = await get_all_notifications_service()
 
     res.status(201).json({
