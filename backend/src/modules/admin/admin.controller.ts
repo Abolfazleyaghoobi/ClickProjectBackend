@@ -1,4 +1,5 @@
 import { RequestHandler } from "express";
+import jwt from "jsonwebtoken";
 import { LoginSchema } from "./admin.validation";
 import { AppError } from "../../shared/errors/app.error";
 import {
@@ -10,6 +11,7 @@ import {
   updateMentorRole_service,
   removeMentorRole_service,
   showAllMentor_service,
+  getCurrentAdminInfo_service,
 } from "./admin.service";
 import { generateToken } from "../../shared/utils/generateJWT";
 import { mapDatabaseError } from "../../shared/middlewares/mapDatabaseError";
@@ -80,15 +82,13 @@ export const showAllUsers_controller: RequestHandler = async (req, res, next) =>
 
 export const addMentor_controller: RequestHandler = async (req, res, next) => {
   try {
-    const { userId, roleId } = req.body;
+    const { userId } = req.body;
     const idToUse = userId || req.body.id;
     if (!idToUse) {
       throw new AppError("شناسه کاربر الزامی است", 400);
     }
-    if (!roleId) {
-      throw new AppError("شناسه رول الزامی است", 400);
-    }
-    const result = await addMentor_service(String(idToUse), String(roleId));
+ 
+    const result = await addMentor_service(String(idToUse));
 
     res.status(201).json({
       message: "منتور با موفقیت ایجاد شد",
@@ -176,6 +176,29 @@ export const showAllMentor_controller: RequestHandler = async (req, res, next) =
       result,
     })
   } catch (error) {
-    
+    return next(mapDatabaseError(error));
   }
 }
+
+export const getCurrentAdminInfo_controller: RequestHandler = async (req, res, next) => {
+  try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = jwt.decode(token);
+    if (!decode || typeof decode === "string" || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+
+    const result = await getCurrentAdminInfo_service(String(decode.id));
+
+    res.status(200).json({
+      success: true,
+      message: "اطلاعات ادمین/منتور با موفقیت دریافت شد",
+      result,
+    });
+  } catch (err) {
+    return next(mapDatabaseError(err));
+  }
+};

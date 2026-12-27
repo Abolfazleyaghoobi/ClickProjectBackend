@@ -70,7 +70,7 @@ export const showAllUser_service = async () => {
   return users;
 };
 
-export const addMentor_service = async (userId: string, roleId: string) => {
+export const addMentor_service = async (userId: string) => {
   const findUser = await usersRepository.findOne({ where: { id: userId } });
 
   if (!findUser) {
@@ -85,14 +85,7 @@ export const addMentor_service = async (userId: string, roleId: string) => {
     throw new AppError("این کاربر از قبل به عنوان منتور ثبت شده است", 400);
   }
 
-  if (!roleId) {
-    throw new AppError("انتخاب رول برای منتور الزامی است", 400);
-  }
 
-  const role = await roleRepository.findOne({ where: { id: roleId } });
-  if (!role) {
-    throw new AppError("رول انتخابی از جدول رول‌ها یافت نشد", 404);
-  }
 
   // Generate 6-digit random password
   const pass = randomInt(100000, 1000000).toString();
@@ -101,7 +94,7 @@ export const addMentor_service = async (userId: string, roleId: string) => {
     username: findUser.username,
     phone: findUser.phone,
     password: pass,
-    role: role,
+   
     user: findUser,
   });
 
@@ -201,4 +194,52 @@ export const showAllMentor_service= async ()=>{
   })
   return mentors;
 }
+
+
+export const getCurrentAdminInfo_service = async (adminId: string) => {
+  // First check if it's a main admin (Admins)
+  const admin = await adminRepository.findOne({
+    where: { id: adminId },
+  });
+
+  if (admin) {
+    return {
+      type: "admin",
+      id: admin.id,
+      username: admin.username,
+      phone: admin.phone,
+      role: admin.role,
+      created_at: admin.created_at,
+      updated_at: admin.updated_at,
+    };
+  }
+
+  // Otherwise check if it's a mentor (UserMentors)
+  const mentor = await mentorRepository.findOne({
+    where: { id: adminId },
+    relations: { role: true, user: true },
+  });
+
+  if (mentor) {
+    return {
+      type: "mentor",
+      id: mentor.id,
+      username: mentor.username,
+      phone: mentor.phone,
+      role: mentor.role || null,
+      user: mentor.user ? {
+        id: mentor.user.id,
+        username: mentor.user.username,
+        phone: mentor.user.phone,
+        status: mentor.user.status,
+      } : null,
+      created_at: mentor.created_at,
+      updated_at: mentor.updated_at,
+    };
+  }
+
+  throw new AppError("کاربر یا ادمین مورد نظر یافت نشد", 404);
+};
+
+
 

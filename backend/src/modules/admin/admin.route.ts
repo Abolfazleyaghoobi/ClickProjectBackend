@@ -9,11 +9,13 @@ import {
   removeMentorRole_controller,
   showAllMentor_controller,
   logoutAdmin_controller,
+  getCurrentAdminInfo_controller,
 } from "./admin.controller";
 import { authenticateAdmin, isAccessAdmin } from "../../shared/middlewares/isAdmin.middleware";
 
 export const adminRouter = Router();
 
+adminRouter.get("/me", authenticateAdmin, getCurrentAdminInfo_controller);
 adminRouter.post("/auth/login", loginAdmin_controller);
 adminRouter.post("/auth/logout",logoutAdmin_controller)
 adminRouter.get("/show_all_users",authenticateAdmin, isAccessAdmin , showAllUsers_controller);
