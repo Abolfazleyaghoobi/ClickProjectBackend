@@ -70,7 +70,10 @@ export const showAllUser_service = async () => {
   return users;
 };
 
-export const addMentor_service = async (userId: string) => {
+export const addMentor_service = async (userId: string, roleId?: string) => {
+ 
+
+
   const findUser = await usersRepository.findOne({ where: { id: userId } });
 
   if (!findUser) {
@@ -84,8 +87,14 @@ export const addMentor_service = async (userId: string) => {
   if (existingMentor) {
     throw new AppError("این کاربر از قبل به عنوان منتور ثبت شده است", 400);
   }
-
-
+let roles;
+if (Number(roleId)) {
+    const role = await roleRepository.findOne({ where: { id: roleId } });
+  if (!role) {
+    throw new AppError("رول انتخابی از جدول رول‌ها یافت نشد", 404);
+  }
+  roles=role;
+}
 
   // Generate 6-digit random password
   const pass = randomInt(100000, 1000000).toString();
@@ -94,7 +103,7 @@ export const addMentor_service = async (userId: string) => {
     username: findUser.username,
     phone: findUser.phone,
     password: pass,
-   
+   role:roles||undefined,
     user: findUser,
   });
 

@@ -85,13 +85,14 @@ export const showAllUsers_controller: RequestHandler = async (req, res, next) =>
 
 export const addMentor_controller: RequestHandler = async (req, res, next) => {
   try {
-    const { userId } = req.body;
+    const { userId ,roleId } = req.body;
+   
     const idToUse = userId || req.body.id;
     if (!idToUse) {
       throw new AppError("شناسه کاربر الزامی است", 400);
     }
  
-    const result = await addMentor_service(String(idToUse));
+    const result = await addMentor_service(String(idToUse),String(roleId));
 
     res.status(201).json({
       message: "منتور با موفقیت ایجاد شد",

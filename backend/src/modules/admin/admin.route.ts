@@ -23,7 +23,7 @@ adminRouter.patch("/update_mentor_password", authenticateAdmin, isAccessAdmin ,u
 adminRouter.delete("/delete_mentor/:id",authenticateAdmin, isAccessAdmin , deleteMentor_controller);
 adminRouter.patch("/update_mentor_role",authenticateAdmin, isAccessAdmin , updateMentorRole_controller);
 adminRouter.delete("/remove_mentor_role/:id",authenticateAdmin, isAccessAdmin , removeMentorRole_controller);
-
+adminRouter.get("/me",authenticateAdmin, isAccessAdmin ,getCurrentAdminInfo_controller)
 adminRouter.get("/show_all_mentor", authenticateAdmin, isAccessAdmin ,showAllMentor_controller);
 
 
