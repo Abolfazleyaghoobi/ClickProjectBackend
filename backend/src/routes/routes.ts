@@ -20,6 +20,7 @@ import { transactionRouter } from "../modules/transaction/payment.route";
 import { rolesRouter } from "../modules/roles/roles.route";
 import { permissionsRouter } from "../modules/permissions/permissions.route";
 import { userBanRouter } from "../modules/bans/user_ban.route";
+import { dashboardStatsRouter } from "../modules/dashboard_stats/dashboard_stats.route";
 
 export const apiRoute = Router();
 
@@ -85,4 +86,7 @@ apiRoute.use("/bans", userBanRouter);
 
 
 // transaction route
-apiRoute.use("/transaction",transactionRouter)
+apiRoute.use("/transaction",transactionRouter);
+
+// dashboard stats route
+apiRoute.use("/dashboard-stats", dashboardStatsRouter);

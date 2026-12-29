@@ -8,8 +8,8 @@ import { AppError } from "../errors/app.error";
 
 
 export const isPermissions = async (
-  userID: string,
-  namePermissions: string,
+  userID?: string,
+  namePermissions?: string,
 ): Promise<boolean> => {
   const admin = await adminRepository.findOne({
     where: {
