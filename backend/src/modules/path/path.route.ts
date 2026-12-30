@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { createPath_controller, deletePath_controller, getAllPaths_controller, updatePath_controller } from "./path.controller";
+import { createPath_controller, deletePath_controller,  getAllPathsForAdmin_controller, updatePath_controller } from "./path.controller";
 import { imageUpload } from "../media/media.upload";
 import { authenticateAdmin, isAccessAdmin } from "../../shared/middlewares/isAdmin.middleware";
 
 export const pathRouter = Router();
 
 
-pathRouter.get('/getAll', authenticateAdmin, isAccessAdmin ,getAllPaths_controller)
+pathRouter.get('/getAll', authenticateAdmin, isAccessAdmin ,getAllPathsForAdmin_controller)
 
 pathRouter.post('/create', authenticateAdmin, isAccessAdmin ,imageUpload.fields([
   { name: "image_url", maxCount: 1 }

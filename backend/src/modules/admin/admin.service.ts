@@ -7,6 +7,7 @@ import { roleRepository } from "../roles/roles.repository";
 import { userBanRepository } from "../bans/user_ban.repository";
 import { UserStatus } from "../users/entities/users.entity";
 import { randomInt } from "node:crypto";
+import { generatePassword } from "../../shared/utils/generatePass";
 
 
 export const loginAdmin_service = async (data: LoginAdminDTO) => {
@@ -97,7 +98,7 @@ if (Number(roleId)) {
 }
 
   // Generate 6-digit random password
-  const pass = randomInt(100000, 1000000).toString();
+  const pass = generatePassword().toString();
 
   const mentor = mentorRepository.create({
     username: findUser.username,
@@ -122,15 +123,15 @@ export const updateMentorPassword_service = async (mentorId: string) => {
   }
 
   // Generate a new 6-digit random password automatically
-  const newPass = randomInt(100000, 1000000).toString();
+ const pass = generatePassword().toString();
 
-  mentor.password = newPass;
+  mentor.password = pass;
   await mentorRepository.save(mentor);
 
   return {
     message: "رمز عبور منتور با موفقیت تغییر کرد",
     mentorId: mentor.id,
-    newPassword: newPass,
+    newPassword: pass,
   };
 };
 

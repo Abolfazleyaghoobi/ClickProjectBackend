@@ -31,14 +31,13 @@ export const createCourse_controller: RequestHandler = async (
     const files = req.files as Express.Multer.File[];
 
     const courseImage = files.find((file) => file.fieldname === "image_url");
-   
 
     if (!courseImage) {
       throw new AppError("تصویر دوره ارسال نشده است", 400);
     }
 
     let parsedSteps;
-    
+
     try {
       parsedSteps = JSON.parse(req.body.steps || "[]");
     } catch {
@@ -58,7 +57,7 @@ export const createCourse_controller: RequestHandler = async (
       message: result,
     });
   } catch (err: any) {
-    console.log('err', err)
+    console.log("err", err);
     if (err instanceof ZodError) {
       const zodERR = err.issues.map((issue: any) => ({
         field: issue.path.join("."),
@@ -96,8 +95,7 @@ export const updateCourse_controller: RequestHandler = async (
       parsedSteps = req.body.steps ? JSON.parse(req.body.steps) : undefined;
     } catch {
       throw new AppError("ساختار اطلاعات Steps معتبر نیست", 400);
-    } 
-   
+    }
 
     const body = {
       ...req.body,
@@ -113,14 +111,12 @@ export const updateCourse_controller: RequestHandler = async (
 
     const data = updateCourseSchema.parse(body);
 
-
     const result = await updateCourse_service(id, data, files);
 
     res.status(200).json({
       message: result,
     });
   } catch (err: any) {
-    console.log('err', err)
     if (err instanceof ZodError) {
       const zodERR = err.issues.map((issue: any) => ({
         field: issue.path.join("."),
@@ -158,26 +154,34 @@ export const deleteCourse_controller: RequestHandler = async (
   }
 };
 export const getAllCourse_controller: RequestHandler = async (req, res) => {
-     const token = req.cookies.admin_token;
-      if (!token) {
-        throw new AppError("توکن احراز هویت یافت نشد", 401);
-      }
-      const decode = decodeToken(token);
-      if (!decode || !decode.id) {
-        throw new AppError("توکن نامعتبر است", 401);
-      }
-      const resultPermission = await isPermissions(
-        decode.id,
-        PERMISSIONSMENTOR.COURSE,
-      );
-  
-      if (!resultPermission) {
-        throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
-      }
+
   const resutl = await getAllCourse_service();
   res.status(200).json({ message: resutl });
 };
+export const getAllCourseForAdmin_controller: RequestHandler = async (
+  req,
+  res,
+) => {
+  const token = req.cookies.admin_token;
+  if (!token) {
+    throw new AppError("توکن احراز هویت یافت نشد", 401);
+  }
 
+  const decode = decodeToken(token);
+  if (!decode || !decode.id) {
+    throw new AppError("توکن نامعتبر است", 401);
+  }
+  const resultPermission = await isPermissions(
+    decode.id,
+    PERMISSIONSMENTOR.COURSE,
+  );
+
+  if (!resultPermission) {
+    throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+  }
+  const resutl = await getAllCourse_service();
+  res.status(200).json({ message: resutl });
+};
 const getValidId = (value: string | string[]) => {
   if (Array.isArray(value)) {
     throw new AppError("Invalid ID", 400);
@@ -285,7 +289,7 @@ export const getCourseById_controller: RequestHandler = async (
       }
 
       const result = await getCourseById_service(id, decoded.id);
-     return res.status(200).json({
+      return res.status(200).json({
         message: result,
       });
     }

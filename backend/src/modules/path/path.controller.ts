@@ -57,7 +57,26 @@ export const getAllPaths_controller: RequestHandler = async (req, res) => {
   const resutl = await getAllPath_service();
   res.status(200).json({ message:resutl });
 };
-
+export const getAllPathsForAdmin_controller: RequestHandler = async (req, res) => {
+     const token = req.cookies.admin_token;
+      if (!token) {
+        throw new AppError("توکن احراز هویت یافت نشد", 401);
+      }
+      const decode = decodeToken(token);
+      if (!decode || !decode.id) {
+        throw new AppError("توکن نامعتبر است", 401);
+      }
+      const resultPermission = await isPermissions(
+        decode.id,
+        PERMISSIONSMENTOR.PATH,
+      );
+  
+      if (!resultPermission) {
+        throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+      }
+  const resutl = await getAllPath_service();
+  res.status(200).json({ message:resutl });
+};
 // update path
 export const updatePath_controller: RequestHandler = async (req, res, next) => {
   try {

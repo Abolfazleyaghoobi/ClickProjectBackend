@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createCourse_controller, deleteConference_controller, deleteCourse_controller, deleteImage_controller, deleteLink_controller, deleteResearch_controller, deleteStep_controller, getAllCourse_controller, getCourseById_controller, getCourseByIdForAdmin_controller, updateCourse_controller } from "./courses.controller";
+import { createCourse_controller, deleteConference_controller, deleteCourse_controller, deleteImage_controller, deleteLink_controller, deleteResearch_controller, deleteStep_controller, getAllCourseForAdmin_controller, getCourseByIdForAdmin_controller, updateCourse_controller } from "./courses.controller";
 import { authenticateAdmin, isAccessAdmin } from "../../shared/middlewares/isAdmin.middleware";
 import { imageUpload } from "../media/media.upload";
 
@@ -62,7 +62,7 @@ coursesRouter.delete(
 );
 
 // get all courses
-coursesRouter.get('/getAll_course', authenticateAdmin, isAccessAdmin ,getAllCourse_controller)
+coursesRouter.get('/getAll_course', authenticateAdmin, isAccessAdmin ,getAllCourseForAdmin_controller)
 
 coursesRouter.get(
   "/:id",
