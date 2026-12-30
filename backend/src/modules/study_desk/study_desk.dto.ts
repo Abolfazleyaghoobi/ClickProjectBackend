@@ -3,7 +3,7 @@ import { ProjectStatus } from "./entity/StudyDeskProjectReview.entity";
 export interface createStudyDeskDto {
   user_id: string;
   course_id: number;
-  step_id: number;
+  step_ids: number[];
 }
 
 

@@ -48,14 +48,11 @@ export const studyDesk_Service = async (
     if (!user) {
       throw new AppError("User not found", 404);
     }
-   
-    // Find course
+
+    // Find course with all steps
     const course = await courseRepo.findOne({
       where: {
         id: data.course_id,
-        steps: {
-          id: data.step_id,
-        },
       },
       relations: {
         steps: true,
@@ -65,95 +62,111 @@ export const studyDesk_Service = async (
     if (!course) {
       throw new AppError("Course not found", 404);
     }
-    const unfinishedStep = await studyDeskUserRepo.findOne({
-      where: {
-        user: {
-          id: String(data.user_id),
+
+    const createdStudyDeskUsers: StudyDeskUser[] = [];
+
+    // Loop through each requested step_id
+    for (const stepId of data.step_ids) {
+      // Check if any unfinished step currently exists within this specific course
+      const unfinishedStep = await studyDeskUserRepo.findOne({
+        where: {
+          user: {
+            id: String(data.user_id),
+          },
+          course: {
+            id: data.course_id,
+          },
+          step_status: Not(StepStatus.COMPLETED),
         },
-        step_status: Not(StepStatus.COMPLETED),
-      },
-    });
-
-    if (unfinishedStep) {
-      throw new AppError(
-        "All previous steps must be completed before adding a new step",
-        409,
-      );
-    }
-
-    // Check existing study desk user
-    const existingStudyDeskUser = await studyDeskUserRepo.findOne({
-      where: {
-        user: {
-          id: String(data.user_id),
-        },
-        steps: {
-          id: data.step_id,
-        },
-      },
-    });
-
-    if (existingStudyDeskUser) {
-      throw new AppError("step User already completed", 409);
-    }
-
-    // Find selected step
-    const selectedStep = course.steps.find((step) => step.id === data.step_id);
-
-    if (!selectedStep) {
-      throw new AppError("Step not found in this course", 404);
-    }
-
-    // Create StudyDeskUser
-    if (isFree == "yes") {
-      const studyDesk = studyDeskUserRepo.create({
-        user,
-        course: [course],
-        steps: selectedStep,
-        projectRequired: Boolean(selectedStep.project_description),
-        conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
-
-        step_blance_green: 0,
-        step_blance_purple: 0,
-      });
-    return await studyDeskUserRepo.save(studyDesk);
-
-    }
-
-    // Deduct step balance from user
-    if (isFree !== "yes") {
-      const studyDesk = studyDeskUserRepo.create({
-        user,
-        course: [course],
-        steps: selectedStep,
-        projectRequired: Boolean(selectedStep.project_description),
-        conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
-
-        step_blance_green: type === "green" ? 1 : 0,
-        step_blance_purple: type === "purple" ? 1 : 0,
       });
 
-      if (type === "green") {
-        if(user.step_balance_green){
-            user.step_balance_green -= 1;
-        await userRepo.save(user);
-        }else{
-          throw new AppError("You don't have enough step balance", 400);
-        }
-      } else if (type === "purple") {
-        if( user.step_balance_purple){
-          user.step_balance_purple -= 1;
-        await userRepo.save(user);
-        }else{
-          throw new AppError("You don't have enough step balance", 400);
-
-        }
+      if (unfinishedStep) {
+        throw new AppError(
+          "All previous steps must be completed before adding a new step",
+          409,
+        );
       }
-    return await studyDeskUserRepo.save(studyDesk);
 
+      // Check existing study desk user for this specific step
+      const existingStudyDeskUser = await studyDeskUserRepo.findOne({
+        where: {
+          user: {
+            id: String(data.user_id),
+          },
+          steps: {
+            id: stepId,
+          },
+        },
+      });
+
+      if (existingStudyDeskUser) {
+        throw new AppError(
+          `Step User for step ${stepId} already completed or exists`,
+          409,
+        );
+      }
+
+      // Find selected step
+      const selectedStep = course.steps.find((step) => step.id === stepId);
+
+      if (!selectedStep) {
+        throw new AppError(`Step ${stepId} not found in this course`, 404);
+      }
+
+      if (isFree === "yes") {
+        const studyDesk = studyDeskUserRepo.create({
+          user,
+          course: [course],
+          steps: selectedStep,
+          projectRequired: Boolean(selectedStep.project_description),
+          conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
+          step_blance_green: 0,
+          step_blance_purple: 0,
+        });
+        const saved = await studyDeskUserRepo.save(studyDesk);
+        createdStudyDeskUsers.push(saved);
+      } else {
+        // Deduct step balance from user for each step
+        if (type === "green") {
+          if (user.step_balance_green && user.step_balance_green > 0) {
+            user.step_balance_green -= 1;
+            await userRepo.save(user);
+          } else {
+            throw new AppError("You don't have enough green step balance", 400);
+          }
+        } else if (type === "purple") {
+          if (user.step_balance_purple && user.step_balance_purple > 0) {
+            user.step_balance_purple -= 1;
+            await userRepo.save(user);
+          } else {
+            throw new AppError(
+              "You don't have enough purple step balance",
+              400,
+            );
+          }
+        } else {
+          throw new AppError(
+            "Invalid or missing balance type (green or purple)",
+            400,
+          );
+        }
+
+        const studyDesk = studyDeskUserRepo.create({
+          user,
+          course: [course],
+          steps: selectedStep,
+          projectRequired: Boolean(selectedStep.project_description),
+          conferenceRequired: (selectedStep.Conference?.length ?? 0) > 0,
+          step_blance_green: type === "green" ? 1 : 0,
+          step_blance_purple: type === "purple" ? 1 : 0,
+        });
+
+        const saved = await studyDeskUserRepo.save(studyDesk);
+        createdStudyDeskUsers.push(saved);
+      }
     }
 
-
+    return createdStudyDeskUsers;
   });
 };
 

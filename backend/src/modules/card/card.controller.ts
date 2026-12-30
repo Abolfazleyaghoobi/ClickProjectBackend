@@ -14,6 +14,22 @@ import { PERMISSIONSMENTOR } from "../../shared/utils/permissions";
 
 export const createCard_controller: RequestHandler = async (req, res, next) => {
   try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = decodeToken(token);
+    if (!decode || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+    const resultPermission = await isPermissions(
+      decode.id,
+      PERMISSIONSMENTOR.PAYMENT,
+    );
+
+    if (!resultPermission) {
+      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+    }
     const data = CardCreateSchema.parse(req.body);
     const result = await create_card_service(data);
     res.status(201).json(result);
@@ -33,6 +49,22 @@ export const createCard_controller: RequestHandler = async (req, res, next) => {
 
 export const updateCard_controller: RequestHandler = async (req, res, next) => {
   try {
+    const token = req.cookies.admin_token;
+    if (!token) {
+      throw new AppError("توکن احراز هویت یافت نشد", 401);
+    }
+    const decode = decodeToken(token);
+    if (!decode || !decode.id) {
+      throw new AppError("توکن نامعتبر است", 401);
+    }
+    const resultPermission = await isPermissions(
+      decode.id,
+      PERMISSIONSMENTOR.PAYMENT,
+    );
+
+    if (!resultPermission) {
+      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+    }
     const id = req.params.id as string;
     const data = CardUpdateSchema.parse(req.body);
     const result = await update_card_service(id, data);
@@ -61,25 +93,38 @@ export const getAllCards_controller: RequestHandler = async (
   next,
 ) => {
   try {
-    const token = req.cookies.admin_token;
-    if (!token) {
-      throw new AppError("توکن احراز هویت یافت نشد", 401);
-    }
-    const decode = decodeToken(token);
-    if (!decode || !decode.id) {
-      throw new AppError("توکن نامعتبر است", 401);
-    }
-    const resultPermission = await isPermissions(
-      decode.id,
-      PERMISSIONSMENTOR.PAYMENT,
-    );
-
-    if (!resultPermission) {
-      throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
-    }
     const result = await get_all_cards_service();
     res.status(200).json({ data: result });
   } catch (err) {
     return next(mapDatabaseError(err));
   }
 };
+
+
+//   req,
+//   res,
+//   next,
+// ) => {
+//   try {
+//     const token = req.cookies.admin_token;
+//     if (!token) {
+//       throw new AppError("توکن احراز هویت یافت نشد", 401);
+//     }
+//     const decode = decodeToken(token);
+//     if (!decode || !decode.id) {
+//       throw new AppError("توکن نامعتبر است", 401);
+//     }
+//     const resultPermission = await isPermissions(
+//       decode.id,
+//       PERMISSIONSMENTOR.PAYMENT,
+//     );
+
+//     if (!resultPermission) {
+//       throw new AppError("دسترسی شما به این صفحه محدود شده است", 403);
+//     }
+//     const result = await get_all_cards_service();
+//     res.status(200).json({ data: result });
+//   } catch (err) {
+//     return next(mapDatabaseError(err));
+//   }
+// };
