@@ -8,14 +8,14 @@ const passwordRegex =
 // export const UserStatusSchema = z.enum(["active", "inactive", "banned"]);
 
 export const CreateUserSchema = z.object({
-  username: z.string().min(3).max(12),
+  username: z.string().min(3).max(20),
   phone: z.string().regex(/^09\d{9}$/, "phone is invalid"),
   display_name: z.string().min(3).max(20),
   password: z.string().min(6).max(15).regex(passwordRegex, "Weak password"),
 });
 
 export const LoginUserSchema = z.object({
-  username: z.string().min(3).max(12),
+  username: z.string().min(3).max(20),
 
   password: z.string().min(6).max(15).regex(passwordRegex, "Weak password"),
 }); 
@@ -34,7 +34,7 @@ export const UpdateProfileSchema = z.object({
     portolio_url: z.string().url().nullable().optional(),
 });
 export const UpdateAccountSchema = z.object({
-     username: z.string().min(3).max(12).optional(),
+     username: z.string().min(3).max(20).optional(),
     phone: z.string().regex(/^09\d{9}$/, "phone is invalid").optional(),
 }).refine(
     (data) => Object.keys(data).length >= 1,
