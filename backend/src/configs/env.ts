@@ -30,6 +30,7 @@ export const env = {
   DB_USERNAME: getEnv("DB_USERNAME"),
   DB_PASSWORD: process.env.DB_PASSWORD ?? "",
   DB_DATABASE: getEnv("DB_DATABASE"),
-JWT_SECRET:jwtSecret
+JWT_SECRET:jwtSecret,
+FRONT_LINK:getEnv("FRONT_LINK")
 
 };

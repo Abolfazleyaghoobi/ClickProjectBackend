@@ -5,6 +5,7 @@ import { registerSupportEvents } from "./event/support.events";
 import type {
   ClientToServerEvents, ServerToClientEvents, SocketData
 } from "./socket.types";
+import { env } from "../configs/env";
 
 export function initializeSocket(httpServer: HttpServer) {
   const io = new Server<
@@ -14,7 +15,7 @@ export function initializeSocket(httpServer: HttpServer) {
     SocketData
   >(httpServer, {
     cors: {
-      origin:"http://localhost:3000",
+      origin:env.FRONT_LINK,
       credentials: true
     }
   });

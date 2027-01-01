@@ -16,7 +16,7 @@ app.use(
   }),
 );
 app.use(cors({
-  origin:"http://localhost:3000",
+  origin:env.FRONT_LINK,
   credentials: true
 }));
 app.use(express.json());
